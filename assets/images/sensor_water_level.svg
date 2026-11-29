@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9.2 -0.7 71.9 21.4" width="71.9mm" height="21.4mm">
+<defs><linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4a4a4"/><stop offset="1" stop-color="#8c8c8c"/></linearGradient><linearGradient id="trace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e6e6e6"/><stop offset="1" stop-color="#c2c2c2"/></linearGradient><linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfb"/><stop offset="0.45" stop-color="#d9d9d9"/><stop offset="0.8" stop-color="#a9a9a9"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient><linearGradient id="capMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0f0f0"/><stop offset="1" stop-color="#9d9d9d"/></linearGradient><linearGradient id="chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#161616"/></linearGradient></defs>
+<rect x="-8.2" y="7.13" width="6.4" height="0.66" fill="url(#pin)" stroke="#555" stroke-width="0.1"/>
+<path d="M -8.2 7.13 L -8.75 7.46 L -8.2 7.79 Z" fill="#9a9a9a"/>
+<rect x="-8.2" y="9.67" width="6.4" height="0.66" fill="url(#pin)" stroke="#555" stroke-width="0.1"/>
+<path d="M -8.2 9.67 L -8.75 10 L -8.2 10.33 Z" fill="#9a9a9a"/>
+<rect x="-8.2" y="12.21" width="6.4" height="0.66" fill="url(#pin)" stroke="#555" stroke-width="0.1"/>
+<path d="M -8.2 12.21 L -8.75 12.54 L -8.2 12.87 Z" fill="#9a9a9a"/>
+<rect x="-2.5" y="6.19" width="2.5" height="7.62" rx="0.25" fill="#262626" stroke="#0d0d0d" stroke-width="0.2"/>
+<rect x="0" y="0" width="62" height="20" rx="0.8" fill="url(#pcb)" stroke="#262626" stroke-width="0.35"/>
+<circle cx="1.6" cy="7.46" r="0.85" fill="#e3e3e3" stroke="#666" stroke-width="0.15"/>
+<circle cx="1.6" cy="7.46" r="0.35" fill="#5a5a5a"/>
+<circle cx="1.6" cy="10" r="0.85" fill="#e3e3e3" stroke="#666" stroke-width="0.15"/>
+<circle cx="1.6" cy="10" r="0.35" fill="#5a5a5a"/>
+<circle cx="1.6" cy="12.54" r="0.85" fill="#e3e3e3" stroke="#666" stroke-width="0.15"/>
+<circle cx="1.6" cy="12.54" r="0.35" fill="#5a5a5a"/>
+<circle cx="8.2" cy="10" r="1.55" fill="#dcdcdc" stroke="#6b6b6b" stroke-width="0.3"/>
+<circle cx="8.2" cy="10" r="1.05" fill="#ffffff" stroke="#444" stroke-width="0.2"/>
+<rect x="4" y="2.2" width="1" height="1.9" fill="#ececec" stroke="#555" stroke-width="0.12"/>
+<rect x="4" y="2.2" width="1" height="0.42" fill="url(#capMetal)"/>
+<rect x="4" y="3.68" width="1" height="0.42" fill="url(#capMetal)"/>
+<rect x="11.65" y="2.9" width="1.9" height="1" fill="#2e2e2e" stroke="#111" stroke-width="0.08"/><rect x="11.65" y="2.9" width="0.418" height="1" fill="#d8d8d8"/><rect x="13.132" y="2.9" width="0.418" height="1" fill="#d8d8d8"/>
+<rect x="11.65" y="16.1" width="1.9" height="1" fill="#2e2e2e" stroke="#111" stroke-width="0.08"/><rect x="11.65" y="16.1" width="0.418" height="1" fill="#d8d8d8"/><rect x="13.132" y="16.1" width="0.418" height="1" fill="#d8d8d8"/>
+<rect x="14.45" y="2.9" width="1.9" height="1" fill="#2e2e2e" stroke="#111" stroke-width="0.08"/><rect x="14.45" y="2.9" width="0.418" height="1" fill="#d8d8d8"/><rect x="15.932" y="2.9" width="0.418" height="1" fill="#d8d8d8"/>
+<rect x="13.2" y="8.6" width="2.9" height="2.8" rx="0.15" fill="url(#chip)" stroke="#0d0d0d" stroke-width="0.15"/>
+<rect x="12.65" y="8.9" width="0.55" height="0.6" fill="#bdbdbd"/>
+<rect x="12.65" y="10.5" width="0.55" height="0.6" fill="#bdbdbd"/>
+<rect x="16.1" y="9.7" width="0.55" height="0.6" fill="#bdbdbd"/>
+<path d="M 2.5 7.46 L 6 7.46 L 9.5 4.2 L 18.6 4.2" fill="none" stroke="#7a7a7a" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 2.5 12.54 L 6 12.54 L 9.5 15.8 L 18.6 15.8" fill="none" stroke="#7a7a7a" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 16.7 10 L 19.4 10" fill="none" stroke="#7a7a7a" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="19.6" y="1.3" width="0.9" height="17.4" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<rect x="19.6" y="1.3" width="40.8" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<rect x="22.2" y="3.133" width="38.6" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<circle cx="22.2" cy="3.583" r="0.55" fill="#ededed" stroke="#4a4a4a" stroke-width="0.12"/>
+<circle cx="22.2" cy="3.583" r="0.22" fill="#5a5a5a"/>
+<rect x="19.6" y="4.967" width="40.8" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<rect x="22.2" y="6.8" width="38.6" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<circle cx="22.2" cy="7.25" r="0.55" fill="#ededed" stroke="#4a4a4a" stroke-width="0.12"/>
+<circle cx="22.2" cy="7.25" r="0.22" fill="#5a5a5a"/>
+<rect x="19.6" y="8.633" width="40.8" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<rect x="22.2" y="10.467" width="38.6" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<circle cx="22.2" cy="10.917" r="0.55" fill="#ededed" stroke="#4a4a4a" stroke-width="0.12"/>
+<circle cx="22.2" cy="10.917" r="0.22" fill="#5a5a5a"/>
+<rect x="19.6" y="12.3" width="40.8" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<rect x="22.2" y="14.133" width="38.6" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<circle cx="22.2" cy="14.583" r="0.55" fill="#ededed" stroke="#4a4a4a" stroke-width="0.12"/>
+<circle cx="22.2" cy="14.583" r="0.22" fill="#5a5a5a"/>
+<rect x="19.6" y="15.967" width="40.8" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<rect x="22.2" y="17.8" width="38.6" height="0.9" rx="0.3" fill="url(#trace)" stroke="#4a4a4a" stroke-width="0.1"/>
+<circle cx="22.2" cy="18.25" r="0.55" fill="#ededed" stroke="#4a4a4a" stroke-width="0.12"/>
+<circle cx="22.2" cy="18.25" r="0.22" fill="#5a5a5a"/>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70.0 27.0" width="70.0mm" height="27.0mm">
+  <line x1="7.5" y1="5.30" x2="61.70" y2="5.30" stroke="#9a9a9a" stroke-width="0.25" stroke-dasharray="1 1"/>
+  <line x1="7.5" y1="21.8" x2="65.5" y2="21.8" stroke="#111" stroke-width="0.45"/>
+  <polygon points="65.5,20.88 67.7,21.8 65.5,22.72" fill="#111"/>
+  <line x1="7.5" y1="21.8" x2="7.5" y2="2.6" stroke="#111" stroke-width="0.45"/>
+  <polygon points="6.58,2.6 7.5,0.4 8.42,2.6" fill="#111"/>
+  <polyline points="8.30,21.35 13.28,21.35 13.28,21.35 13.28,5.30 21.25,5.30 21.25,5.30 21.25,21.35 26.23,21.35 26.23,21.35 26.23,5.30 30.22,5.30 30.22,5.30 30.22,21.35 39.18,21.35 39.18,21.35 39.18,5.30 49.15,5.30 49.15,5.30 49.15,21.35 53.13,21.35 53.13,21.35 53.13,5.30 58.11,5.30 58.11,5.30 58.11,21.35 61.70,21.35" fill="none" stroke="#222" stroke-width="0.9" stroke-linejoin="miter"/>
+  <text x="2.9000000000000004" y="5.2" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="4">U</text>
+  <text x="65.1" y="26.4" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="4">t</text>
+</svg>
