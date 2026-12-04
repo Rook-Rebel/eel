@@ -14,6 +14,24 @@
     "10": ["ომის კანონი და LED-ის დაცვა", "Arduino Uno და ESP32", "ლოგიკური ოპერატორები, if/else", "+ IX კლასის გამეორება (ქვიზი 2)"]
   };
 
+  // ცალკე (თვითკმარი) პრაქტიკული გაკვეთილები — lessons/ საქაღალდეში
+  var EXTRA_LESSONS = [
+    {
+      grade: "10",
+      href: "lessons/esp-now/index.html",
+      title: "ორი ESP32: ღილაკი ერთზე, LED მეორეზე",
+      sub: "ESP-NOW · პრაქტიკული სამუშაო: წრედი, კოდი, გაშვება"
+    }
+  ];
+  function extraList(items, withGrade) {
+    return '<ul class="lesson-list">' + items.map(function (x) {
+      return '<li><a class="lesson-link" href="' + esc(x.href) + '">' +
+        '<span class="lesson-num" aria-hidden="true">' + icon("bolt", 20) + "</span>" +
+        '<span class="lt">' + esc(x.title) + "<small>" + (withGrade ? esc(D.gradeTitle(x.grade)) + " · " : "") + esc(x.sub) + "</small></span>" +
+        '<span class="read-mark no" aria-hidden="true">' + icon("right", 18) + "</span></a></li>";
+    }).join("") + "</ul>";
+  }
+
   /* ---------- დამხმარე ---------- */
   function testKeys(g) {
     return D.includedGrades(g).length ? [g + "-1", g + "-2"] : [g + "-1"];
@@ -110,6 +128,7 @@
       '<div class="container page" style="padding-top:8px">' +
         '<h2 class="visually-hidden">კლასის არჩევა</h2>' +
         '<div class="grade-cards">' + cards + "</div>" +
+        (EXTRA_LESSONS.length ? '<section class="extra-lessons" aria-labelledby="extraH"><h2 id="extraH">პრაქტიკული გაკვეთილები</h2>' + extraList(EXTRA_LESSONS, true) + "</section>" : "") +
         '<div class="how-it-works">' +
           '<div class="how-item"><span class="how-icon">' + icon("book", 22) + "</span><div><h3>თეორია</h3><p>მოკლე გაკვეთილები ინტერაქტიული სიმულაციებით.</p></div></div>" +
           '<div class="how-item"><span class="how-icon">' + icon("target", 22) + "</span><div><h3>ვარჯიში</h3><p>ყოველ პასუხს მაშინვე მოჰყვება შეფასება და ახსნა.</p></div></div>" +
@@ -173,6 +192,10 @@
     var html = '<div class="container page">' + gradeHeader(g, "theory") +
       '<div class="section-title"><h2>გაკვეთილები</h2><span class="muted">' + D.ownLessons(g).length + " გაკვეთილი</span></div>" +
       '<ul class="lesson-list">' + D.ownLessons(g).map(function (l) { return lessonItem(g, l); }).join("") + "</ul>";
+    var extras = EXTRA_LESSONS.filter(function (x) { return x.grade === g; });
+    if (extras.length) {
+      html += '<div class="section-title" style="margin-top:26px"><h2>პრაქტიკული გაკვეთილები</h2><span class="muted">' + extras.length + " გაკვეთილი</span></div>" + extraList(extras, false);
+    }
     D.includedGrades(g).forEach(function (gg) {
       var ls = D.ownLessons(gg);
       html += '<section class="card review-card" aria-labelledby="rev' + gg + '">' +

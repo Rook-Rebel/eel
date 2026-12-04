@@ -30,6 +30,7 @@
 | `data/questions.json` | ქვიზის შემოწმებული კითხვები (**არ შეცვალო**) |
 | `data/questions_new.json` | ახალი სავარჯიშო კითხვები |
 | `data/questions.js` | ავტომატურად შექმნილი ფაილი (ხელით ნუ შეცვლი) |
+| `lessons/` | ცალკე პრაქტიკული გაკვეთილები (მაგ. `lessons/esp-now/` — ორი ESP32, ESP-NOW, `.ino` ფაილებით). ახალი გაკვეთილის ბმული ემატება `js/app.js`-ში, სიაში `EXTRA_LESSONS` |
 | `assets/images/` | ილუსტრაციები |
 | `assets/fonts/` | ფონტები `aa` და `rr` |
 | `tools/` | დამხმარე სკრიპტები |

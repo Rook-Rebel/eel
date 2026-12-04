@@ -447,6 +447,8 @@ code.inline, .inline-code {
 }
 .bar.amber > span { background: var(--amber); }
 
+.extra-lessons { margin-top: 30px; }
+.extra-lessons h2 { font-size: 1.45rem; }
 .how-it-works {
   display: grid; gap: 14px;
   grid-template-columns: 1fr;
