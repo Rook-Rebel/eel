@@ -60,28 +60,18 @@
     return el;
   };
 
-  // კოდის მარტივი გაფერადება
-  var KW = /^(void|int|float|if|else|for|while|return|HIGH|LOW|OUTPUT|INPUT|true|false|bool)$/;
-  var FN = /^(pinMode|digitalWrite|digitalRead|analogRead|delay|setup|loop|write)$/;
-  H.hl = function (src) {
-    var out = "", re = /(\/\/.*$)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|([\s\S])/g, m;
-    while ((m = re.exec(src))) {
-      if (m[1]) out += '<span class="tok-c">' + esc(m[1]) + "</span>";
-      else if (m[2]) out += KW.test(m[2]) ? '<span class="tok-k">' + m[2] + "</span>" : FN.test(m[2]) ? '<span class="tok-f">' + m[2] + "</span>" : esc(m[2]);
-      else if (m[3]) out += '<span class="tok-n">' + m[3] + "</span>";
-      else out += esc(m[4]);
-    }
-    return out;
-  };
+  H.hl = EE.highlight;
 
   // კოდის ხაზები; opts.buttons=true → ყოველი ხაზი ღილაკია
   H.codeLines = function (lines, opts) {
     opts = opts || {};
-    var pre = EE.el('<div class="code-lines" role="' + (opts.buttons ? "group" : "presentation") + '"' + (opts.label ? ' aria-label="' + esc(opts.label) + '"' : "") + "></div>");
+    var pre = EE.el('<div class="code-lines" role="group"' + (opts.label ? ' aria-label="' + esc(opts.label) + '"' : "") + "></div>");
+    if (!opts.buttons) pre.tabIndex = 0;
     var els = lines.map(function (ln, i) {
       var e;
       if (opts.buttons) {
         e = EE.el('<button type="button" class="ln" aria-pressed="false">' + (H.hl(ln) || " ") + "</button>");
+        if (!ln.trim()) e.setAttribute("aria-label", "ცარიელი სტრიქონი");
         e.addEventListener("click", function () { if (opts.onPick) opts.onPick(i, e); });
         e.addEventListener("mouseenter", function () { if (opts.onPick) opts.onPick(i, e); });
         e.addEventListener("focus", function () { if (opts.onPick) opts.onPick(i, e); });
@@ -91,8 +81,11 @@
       pre.appendChild(e);
       return e;
     });
+    pre.id = EE.uid("live-code");
+    var block = EE.el('<div class="snippet live-code">' + EE.codeToolbar(pre.id) + '</div>');
+    block.appendChild(pre);
     return {
-      el: pre,
+      el: block,
       lines: els,
       clear: function () { els.forEach(function (e) { e.classList.remove("active", "dim", "hit"); if (opts.buttons) e.setAttribute("aria-pressed", "false"); }); },
       active: function (i) { els.forEach(function (e, j) { e.classList.toggle("active", j === i); }); },
@@ -339,7 +332,7 @@
       EE.raf(function (t) {
         if (last === null) last = t;
         var dt = (t - last) / 1000; last = t;
-        if (closed()) { offset = (offset + dt * 55) % L; placeDots(); }
+        if (closed() && sh.root.isConnected) { offset = (offset + dt * 55) % L; placeDots(); }
       });
     }
     paint();
@@ -369,7 +362,7 @@
         '<path class="legR" d="" stroke="#9ca3af" stroke-width="4" fill="none" stroke-linecap="round"/>' +
         '<circle cx="196" cy="140" r="4" fill="var(--text)"/><circle cx="244" cy="140" r="4" fill="var(--text)"/>' +
         H.ledSVG(220, 78, 20, "red", "theled") +
-        '<text class="lblL" x="220" y="194" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-head)"></text>' +
+        '<text class="lblL" x="220" y="194" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-body)"></text>' +
       "</svg></div>" +
       '<div class="w-row"><button type="button" class="btn btn-primary flip-led">' + icon("refresh", 18) + " LED-ის შემობრუნება</button></div>";
     var st = H.status();

@@ -26,7 +26,7 @@
 
   function stemHTML(q, stemId) {
     var h = '<p class="q-stem" id="' + stemId + '">' + rich(q.stem) + "</p>";
-    if (q.code) h += '<pre class="code-block" tabindex="0" aria-label="კოდი"><code>' + esc(q.code) + "</code></pre>";
+    if (q.code) h += EE.codeBlock(q.code);
     if (q.stem_after) h += '<p class="q-stem">' + rich(q.stem_after) + "</p>";
     h += figureHTML(q);
     return h;
@@ -47,6 +47,24 @@
   function fmtNumber(x) {
     return String(x).replace(/\.0+$/, "");
   }
+  function scoreRing(score, total, pct) {
+    return '<div class="score-ring"><svg aria-hidden="true" viewBox="0 0 120 120">' +
+      '<circle cx="60" cy="60" r="53"/><circle class="score-arc" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="' + pct + ' 100"/></svg>' +
+      '<div class="score-big">' + score + "<small>/" + total + "</small></div>" +
+      '<div class="score-pct">' + pct + "%</div></div>";
+  }
+  function answerText(q, value) {
+    if (EE.data.isMC(q)) return rich(q.options[value]);
+    return esc(fmtNumber(value)) + (q.unit ? " " + esc(q.unit) : "");
+  }
+  Q.mistakeReview = function (q, chosen) {
+    return '<details class="mistake-review"><summary>პასუხის ახსნა' + icon("chevron", 17) + '</summary>' +
+      '<div class="r-answers">' + (chosen === undefined ? "" :
+        '<div class="ra bad"><span class="ra-label">შენი პასუხი</span>' + answerText(q, chosen) + '</div>') +
+      '<div class="ra ok"><span class="ra-label">სწორი პასუხი</span>' + answerText(q, q.answer) + '</div></div>' +
+      (q.explanation ? '<p class="explain">' + rich(q.explanation) + '</p>' : "") + '</details>';
+  };
+  Q.questionPreview = function (q) { return stemHTML(q, EE.uid("stem")); };
   function parseNum(s) {
     var t = String(s || "").trim().replace(/\s+/g, "").replace(",", ".");
     if (!/^[-+]?\d*\.?\d+$/.test(t)) return NaN;
@@ -206,7 +224,7 @@
     var current = null;
 
     function keyHandler(e) {
-      if (!current || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!current || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       var k = e.key.toLowerCase();
@@ -228,6 +246,9 @@
         meta: { counter: "კითხვა " + (idx + 1) + " / " + list.length },
         onAnswered: function (correct, chosen) {
           results.push({ id: q.id, correct: correct, chosen: chosen });
+          var bar = root.querySelector(".progress-line .bar");
+          bar.setAttribute("aria-valuenow", idx + 1);
+          bar.firstElementChild.style.width = (idx + 1) * 100 / list.length + "%";
           next.hidden = false;
           next.focus();
         }
@@ -251,7 +272,7 @@
     function focusTop() {
       var p = root.querySelector(".q-stem");
       if (p) { p.focus({ preventScroll: true }); }
-      var top = root.getBoundingClientRect().top + window.pageYOffset - 80;
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 96;
       if (window.pageYOffset > top) window.scrollTo(0, Math.max(0, top));
     }
 
@@ -268,8 +289,7 @@
       var html =
         '<section class="card summary" aria-labelledby="sumTitle">' +
         '<h2 id="sumTitle" tabindex="-1">სერიის შედეგი</h2>' +
-        '<div class="score-big">' + correct + "<small>/" + total + "</small></div>" +
-        '<div class="score-pct">' + pct + "%</div>" +
+        scoreRing(correct, total, pct) +
         '<p class="muted" style="margin-top:10px">' + esc(msg) + "</p>" +
         '<div class="btn-row"></div></section>';
       root.innerHTML = html;
@@ -293,10 +313,10 @@
         var listEl = EE.el('<ol class="result-list"></ol>');
         results.forEach(function (r, i) {
           var q = EE.data.question(r.id);
-          var li = EE.el('<li class="card result-item' + (r.correct ? "" : " wrong") + '" style="padding:14px 16px">' +
-            '<div class="r-head" style="margin:0"><span class="r-num">' + (i + 1) + ".</span>" +
+          var li = EE.el('<li class="card result-item' + (r.correct ? "" : " wrong") + '">' +
+            '<div class="r-head"><span class="r-num">კითხვა ' + (i + 1) + "</span>" +
             '<span class="r-verdict ' + (r.correct ? "ok" : "bad") + '">' + icon(r.correct ? "check" : "x", 18) + (r.correct ? " სწორი" : " შეცდომა") + "</span></div>" +
-            '<p style="margin:6px 0 0">' + rich(q.stem) + (q.stem_after ? " … " + rich(q.stem_after) : "") + "</p></li>");
+            Q.questionPreview(q) + (r.correct ? "" : Q.mistakeReview(q, r.chosen)) + "</li>");
           listEl.appendChild(li);
         });
         root.appendChild(listEl);
@@ -351,6 +371,7 @@
           '<button type="button" class="btn btn-small btn-ghost timer-toggle"></button>' +
           '<button type="button" class="btn btn-small btn-primary finish-btn">' + icon("flag", 16) + " დასრულება</button>" +
         "</div>" +
+        '<div class="bar" role="progressbar" aria-label="ნაპასუხები კითხვები" aria-valuemin="0" aria-valuemax="' + total + '"><span></span></div>' +
       "</div>" +
       '<div class="test-q"></div>' +
       '<div class="q-actions test-nav">' +
@@ -384,6 +405,9 @@
       return b;
     });
     function refreshMap() {
+      var bar = root.querySelector(".testbar .bar");
+      bar.setAttribute("aria-valuenow", answeredCount());
+      bar.firstElementChild.style.width = answeredCount() * 100 / total + "%";
       mapBtns.forEach(function (b, i) {
         var a = st.answers[i] !== undefined;
         b.classList.toggle("answered", a);
@@ -402,7 +426,6 @@
       var stemId = EE.uid("stem");
       var name = EE.uid("opt");
       var html = '<article class="q-card" aria-labelledby="' + stemId + '">' +
-        '<div class="q-meta"><span class="badge badge-accent">კითხვა ' + (i + 1) + " / " + total + "</span></div>" +
         stemHTML(q, stemId) +
         '<div class="options" role="radiogroup" aria-labelledby="' + stemId + '">';
       order.forEach(function (oi, pos) {
@@ -423,8 +446,6 @@
           persist();
           refreshMap();
         });
-        inp.addEventListener("focus", function () { inp.parentNode.style.outline = "3px solid var(--amber-strong)"; inp.parentNode.style.outlineOffset = "2px"; });
-        inp.addEventListener("blur", function () { inp.parentNode.style.outline = ""; });
       });
       prevBtn.disabled = i === 0;
       if (i === total - 1) {
@@ -439,7 +460,7 @@
         var stem = qBox.querySelector(".q-stem");
         stem.setAttribute("tabindex", "-1");
         stem.focus({ preventScroll: true });
-        var top = qBox.getBoundingClientRect().top + window.pageYOffset - 150;
+        var top = qBox.getBoundingClientRect().top + window.pageYOffset - root.querySelector(".testbar").offsetHeight - 110;
         if (window.pageYOffset > top) window.scrollTo(0, Math.max(0, top));
       }
     }
@@ -534,7 +555,7 @@
       if (timeUp) {
         EE.dialog({
           title: "დრო ამოიწურა",
-          text: "45 წუთი გავიდა, ამიტომ ტესტი ავტომატურად დასრულდა. ახლა შედეგს ნახავ.",
+          text: EE.cfg.testMinutes + " წუთი გავიდა, ამიტომ ტესტი ავტომატურად დასრულდა. ახლა შედეგს ნახავ.",
           buttons: [{ label: "შედეგის ნახვა", value: true, kind: "primary", autofocus: true }],
           cancelValue: true
         }).then(function () { location.hash = opts.resultHref; });
@@ -555,9 +576,8 @@
       '<section class="card summary" aria-labelledby="resTitle">' +
         '<h1 id="resTitle" tabindex="-1" style="font-size:1.8rem">' + esc(opts.title) + " — შედეგი</h1>" +
         (res.timeUp ? '<p class="notice" style="display:inline-block">' + icon("clock", 18) + " დრო ამოიწურა — ტესტი ავტომატურად დასრულდა.</p>" : "") +
-        '<div class="score-big">' + res.score + "<small>/" + res.total + "</small></div>" +
-        '<div class="score-pct">' + pct + "%</div>" +
-        (res.newBest ? '<p style="margin:10px 0 0"><span class="badge badge-ok">' + icon("trophy", 16) + " ახალი საუკეთესო შედეგი!</span></p>" : "") +
+        scoreRing(res.score, res.total, pct) +
+        (res.newBest && res.score > 0 ? '<p style="margin:10px 0 0"><span class="badge badge-ok">' + icon("trophy", 16) + " ახალი საუკეთესო შედეგი!</span></p>" : "") +
         '<div class="score-note">' + icon("bulb", 18) + " ნამდვილ ქვიზში 19–20 ქულა = 10-იანი</div>" +
         '<p class="muted" style="margin-top:12px">' + (res.timerOn || res.timeUp ? "დახარჯული დრო: " + mins + " წთ." : "ტაიმერი გამორთული იყო.") +
         (opts.best ? " · საუკეთესო შედეგი: " + opts.best.score + "/" + opts.best.total : "") + "</p>" +

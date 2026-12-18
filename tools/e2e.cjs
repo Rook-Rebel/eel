@@ -18,7 +18,7 @@ const SHOTS = process.argv[2] || path.join(ROOT, ".screenshots");
 const EXE = process.env.PW_CHROMIUM || undefined;
 fs.mkdirSync(SHOTS, { recursive: true });
 
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf", ".json": "application/json" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".ttf": "font/ttf", ".otf": "font/otf", ".json": "application/json" };
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
@@ -41,8 +41,14 @@ function ok(cond, msg) {
 async function newPage(browser, vp, extra) {
   const ctx = await browser.newContext(Object.assign({ viewport: vp }, extra || {}));
   const page = await ctx.newPage();
+  // Do not change the system clipboard when exercising every widget control.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.copiedCode = text; } } });
+  });
   page._errors = [];
-  page.on("console", (m) => { if (m.type() === "error") page._errors.push(m.text()); });
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.text().includes("ვიჯეტის შეცდომა")) page._errors.push(m.text());
+  });
   page.on("pageerror", (e) => page._errors.push(e.message));
   page.on("requestfailed", (r) => page._errors.push("request failed: " + r.url()));
   return { ctx, page };

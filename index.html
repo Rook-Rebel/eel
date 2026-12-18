@@ -3,30 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ელექტრული ინჟინერია — მოემზადე ქვიზისთვის</title>
+  <title>EEL.ge — ელექტრული ინჟინერია</title>
   <meta name="description" content="ელექტრული ინჟინერია VIII–X კლასისთვის: თეორია, ვარჯიში და საცდელი ტესტი.">
-  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2233'/%3E%3Cpath d='M18 3 7 18h7l-2 11 11-15h-7z' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f4f8ff">
+  <link rel="icon" href="assets/mark.svg">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/system.css">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/learning.css">
 </head>
 <body>
   <a class="skip-link" href="#app">გადადი მთავარ შინაარსზე</a>
 
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#/" aria-label="ელექტრული ინჟინერია — მთავარი გვერდი">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M13.5 2 4 14h6.5L9 22l10-13h-6.5z" fill="currentColor"/></svg>
-        </span>
-        <span class="brand-text">ელექტრული ინჟინერია</span>
+    <div class="topbar-inner glass">
+      <a class="brand" href="#/" aria-label="EEL.ge — მთავარი გვერდი">
+        <img width="38" height="42" src="assets/mark.svg" alt="">EEL<span>.ge</span>
       </a>
-      <div class="topbar-right">
-        <span class="grade-pill" id="gradePill" hidden></span>
-        <a class="btn btn-small btn-ghost" id="changeGrade" href="#/" hidden>კლასის შეცვლა</a>
+      <nav class="main-nav" aria-label="მთავარი ნავიგაცია"></nav>
+      <div class="topbar-tools">
+        <button class="theme-toggle" type="button"></button>
+        <button class="progress-toggle" type="button" aria-haspopup="dialog" aria-label="ჩემი პროგრესი"></button>
       </div>
     </div>
   </header>
+  <nav class="mobile-nav glass" aria-label="მობილური ნავიგაცია"></nav>
 
   <main id="app" tabindex="-1">
     <noscript>
@@ -36,7 +38,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>ელექტრული ინჟინერია · VIII–X კლასი · მოემზადე ქვიზისთვის</p>
+      <p><a href="#/">EEL.ge</a> · ელექტრული ინჟინერია · VIII–X კლასი</p>
       <p id="teacherLine" hidden></p>
     </div>
   </footer>
@@ -45,11 +47,15 @@
 
   <script src="js/config.js"></script>
   <script src="data/questions.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/code.js"></script>
   <script src="js/widgets.js"></script>
   <script src="js/widgets2.js"></script>
   <script src="js/lessons.js"></script>
   <script src="js/quiz.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/home.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

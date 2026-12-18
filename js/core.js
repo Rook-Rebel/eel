@@ -55,6 +55,23 @@
   var uid = 0;
   EE.uid = function (p) { uid += 1; return (p || "u") + "-" + uid; };
 
+  EE.navItem = function (nav, title, glyph, href) {
+    var item = document.createElement(href ? "a" : "button");
+    item.className = "nav-link";
+    if (href) item.href = href;
+    else {
+      item.type = "button";
+      item.setAttribute("aria-haspopup", "dialog");
+    }
+    if (nav.classList.contains("mobile-nav")) {
+      item.setAttribute("aria-label", title);
+      item.innerHTML = EE.dockIcon(glyph);
+    } else {
+      item.innerHTML = EE.icon(glyph, 19) + "<span>" + EE.esc(title) + "</span>";
+    }
+    return item;
+  };
+
   EE.reducedMotion = function () {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   };
@@ -95,41 +112,6 @@
   };
   EE.randInt = function (min, max) { return min + Math.floor(Math.random() * (max - min + 1)); };
   EE.pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
-
-  /* ---------- ხატულები ---------- */
-  var ICONS = {
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-    book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
-    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/>',
-    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
-    refresh: '<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/>',
-    home: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>',
-    flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
-    play: '<path d="M7 4v16l13-8z"/>',
-    pause: '<path d="M8 5v14M16 5v14"/>',
-    step: '<path d="M5 5v14l9-7z"/><path d="M18 5v14"/>',
-    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
-    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.2 6.3C3.6 8 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.7-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
-    bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
-    list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
-    shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
-    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
-    hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v8M14 6.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.8 16a1.6 1.6 0 0 1 2.5-2L8 15.5"/>',
-    sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
-  };
-  EE.icon = function (name, size, filled) {
-    var s = size || 20;
-    var body = ICONS[name] || ICONS.bolt;
-    var fill = filled || name === "play" || name === "bolt" ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-    return '<svg aria-hidden="true" focusable="false" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" ' + fill + ">" + body + "</svg>";
-  };
 
   /* ---------- მონაცემები ---------- */
   var RAW = window.QUIZ_DATA || { grades: {} };

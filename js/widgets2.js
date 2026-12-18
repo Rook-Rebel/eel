@@ -19,7 +19,7 @@
       '<text x="65" y="72" text-anchor="middle" font-size="9" fill="#cbd5e1" font-family="var(--font-code)">ATmega</text>' +
       '<rect x="110" y="26" width="64" height="10" rx="2" fill="#0f172a"/>' +
       '<text x="142" y="50" text-anchor="middle" font-size="11" fill="#e2e8f0" font-family="var(--font-code)" font-weight="700">' + esc(ledPin) + "</text>" +
-      '<text x="95" y="120" text-anchor="middle" font-size="12" fill="#e2e8f0" font-family="var(--font-head)">Arduino Uno</text>' +
+      '<text x="95" y="120" text-anchor="middle" font-size="12" fill="#e2e8f0" font-family="var(--font-body)">Arduino Uno</text>' +
       '<path class="wire sigw" d="M160 31 V10 H250 V60"/>' +
       '<path class="wire" d="M262 108 V140 H30 V130"/>' +
       '<text x="38" y="146" font-size="10" fill="var(--muted)" font-family="var(--font-code)">GND</text>' +
@@ -189,7 +189,7 @@
     r1.appendChild(H.seg("pinMode", ["OUTPUT", "INPUT"], "OUTPUT", function (v) { s.mode = v; paint(); }));
     r2.appendChild(EE.el('<span class="svg-code" style="min-width:110px">digitalWrite:</span>'));
     r2.appendChild(H.seg("digitalWrite", ["HIGH", "LOW"], "HIGH", function (v) { s.val = v; paint(); }));
-    var svg = sh.body.querySelector("svg");
+    var svg = sh.body.querySelector(".w-stage > svg");
     function paint() {
       code.setText(1, "  pinMode(13, " + s.mode + ");");
       code.setText(4, "  digitalWrite(13, " + s.val + ");");
@@ -253,7 +253,7 @@
     if (opts.formula) ctl.appendChild(formula);
     var code = H.codeLines(["int sensorValue = analogRead(A0);", "// sensorValue = 512"], { label: "კოდი" });
     sh.body.querySelector(".code-col").appendChild(code.el);
-    var svg = sh.body.querySelector("svg");
+    var svg = sh.body.querySelector(".w-stage > svg");
     function arcPath(f) {
       // -225°-დან (0) -315°-მდე (100%) — 270° რკალი
       var a0 = 135, a = a0 + 270 * f;
@@ -445,7 +445,7 @@
         '<g class="res"><rect x="80" y="20" width="60" height="20" rx="8" fill="#e8d5b5" stroke="var(--text)" stroke-width="2"/></g>' +
         '<text class="rlab" x="110" y="58" text-anchor="middle" font-size="12" font-family="var(--font-code)" fill="var(--muted)"></text>' +
         H.ledSVG(170, 84, 18, "red", "rled") +
-        '<g class="boom" opacity="0"><path d="M150 66 l8 10 -10 2 12 6 -6 8 12 -3 2 12 6 -10 8 8 0 -12 12 0 -8 -8 10 -6 -12 -2 4 -12 -10 6 -4 -10 -4 10 -10 -6z" fill="#f97316" opacity=".9"/><text x="170" y="146" text-anchor="middle" font-size="12" fill="var(--bad)" font-family="var(--font-head)">LED დაიწვა!</text></g>' +
+        '<g class="boom" opacity="0"><path d="M150 66 l8 10 -10 2 12 6 -6 8 12 -3 2 12 6 -10 8 8 0 -12 12 0 -8 -8 10 -6 -12 -2 4 -12 -10 6 -4 -10 -4 10 -10 -6z" fill="#f97316" opacity=".9"/><text x="170" y="146" text-anchor="middle" font-size="12" fill="var(--bad)" font-family="var(--font-body)">LED დაიწვა!</text></g>' +
       "</svg></div></div>" +
       '<div class="readout lr-out" aria-live="polite" style="margin-top:12px"></div>' +
       '<div class="w-row" style="margin-top:10px"><button type="button" class="btn btn-ghost newled" hidden>' + icon("refresh", 18) + " ახალი LED</button></div>" +
@@ -546,7 +546,7 @@
     sh.body.innerHTML =
       '<p class="widget-hint">დააჭირე და გეჭიროს ღილაკი (ან Space კლავიში). ნახე, რას წაიკითხავს <code class="inline">digitalRead(7)</code>.</p>' +
       '<div class="w-grid2"><div class="code-col"></div><div class="w-stage" style="margin:0;gap:12px">' +
-        '<button type="button" class="pushbtn" aria-pressed="false" aria-label="ღილაკი მე-7 პინზე" style="width:120px;height:120px;border-radius:50%;border:8px solid #334155;background:#ef4444;box-shadow:0 8px 0 #7f1d1d;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;font-family:var(--font-head);color:#fff;font-size:1.05rem">დააჭირე</button>' +
+        '<button type="button" class="pushbtn" aria-pressed="false" aria-label="დააჭირე ღილაკს მე-7 პინზე">დააჭირე</button>' +
         '<span class="muted" style="font-family:var(--font-code);font-size:.85rem">ღილაკი → pin 7</span></div></div>' +
       '<div class="readout dr-out" aria-live="polite" style="margin-top:12px"></div>';
     var code = H.codeLines(["void setup() {", "  pinMode(7, INPUT);", "}", "", "void loop() {", "  int state = digitalRead(7);", "  // state = LOW", "  delay(100);", "}"], { label: "კოდი" });

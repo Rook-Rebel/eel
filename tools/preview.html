@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EEL.ge · დიზაინის მიმოხილვა</title>
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../css/system.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--text); background: #e8effa; font: 16px/1.5 var(--font-body); }
+    header { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 14px 24px; background: var(--surface); }
+    h1 { margin: 0 auto 0 0; font: 400 23px/1.3 var(--font-head); }
+    label, .screens, .pager { display: flex; gap: 8px; align-items: center; }
+    label { color: var(--muted); font-size: 14px; }
+    button, select { font: 15px var(--font-body); border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 11px; padding: 9px 12px; min-height: 42px; }
+    select { cursor: pointer; max-width: 100%; }
+    button:hover { color: var(--blue); }
+    main { padding: 20px; text-align: center; }
+    .screens { justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+    .screens button { font: 600 14px Arial,sans-serif; min-width: 74px; }
+    button[aria-pressed=true] { color: white; background: var(--blue); }
+    #capture { display: block; height: auto; max-width: 100%; max-height: calc(100dvh - 228px); margin: 0 auto; border-radius: 12px; box-shadow: 0 10px 40px #0a255118, 0 0 0 1px #192a4512; }
+    #full { display: block; width: fit-content; margin: auto; cursor: zoom-in; }
+    p { color: var(--muted); font-size: .91rem; }
+    a { color: var(--blue); }
+    @media (max-width: 900px) {
+      header { gap: 10px; padding: 12px; }
+      h1 { display: none; }
+      .pager { margin-left: auto; }
+      main { padding: 14px; }
+      #capture { max-height: none; }
+      .screens { gap: 5px; margin-bottom: 14px; }
+      .screens button { min-width: 42px; font-size: 13px; padding-inline: 7px; }
+      label { flex: 1; min-width: 140px; }
+      label > span { display: none; }
+      select { width: 100%; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../index.html" aria-label="EEL.ge-ის გახსნა"><img width="36" height="40" src="../assets/mark.svg" alt="">EEL<span>.ge</span></a>
+    <h1>დიზაინის მიმოხილვა</h1>
+    <label><span>გვერდი</span><select aria-label="გვერდი">
+      <option value="home">მთავარი · ღია</option>
+      <option value="home-dark">მთავარი · მუქი</option>
+      <option value="simulation">წრედის სიმულატორი</option>
+      <option value="course">VIII კლასი</option>
+      <option value="course-dark">IX კლასი</option>
+      <option value="progress">პროგრესი</option>
+      <option value="code">პროგრამირება</option>
+      <option value="ohm-dark">ომის კანონი</option>
+      <option value="practice-menu">ვარჯიშის მენიუ</option>
+      <option value="practice">ვარჯიში</option>
+      <option value="test">ტესტი</option>
+      <option value="result">შედეგები</option>
+      <option value="mistakes">შეცდომების მიმოხილვა</option>
+      <option value="esp">ESP-NOW</option>
+      <option value="esp-code-dark">ESP-NOW · კოდი</option>
+    </select></label>
+    <div class="pager">
+      <button type="button" aria-label="წინა გვერდი">←</button>
+      <button type="button" aria-label="შემდეგი გვერდი">→</button>
+    </div>
+  </header>
+  <main>
+    <div class="screens" role="group" aria-label="ეკრანის სიგანე პიქსელებში"></div>
+    <a id="full" href="" target="_blank" rel="noopener"><img id="capture" alt=""></a>
+    <p><span id="title" aria-live="polite"></span> · გამოსახულების გასადიდებლად დააჭირე სურათს</p>
+    <p>პროგრესი და ქულები სატესტო სესიებიდანაა. <a href="../index.html">გახსენით საიტი</a></p>
+  </main>
+  <script>
+    const sizes = [[375,812],[393,852],[768,1024],[1024,768],[1440,960],[1920,1080]];
+    const select = document.querySelector("select");
+    const tabs = document.querySelector(".screens");
+    const capture = document.getElementById("capture");
+    const title = document.getElementById("title");
+    let width = 1440;
+    function render() {
+      for (const btn of tabs.children) btn.setAttribute("aria-pressed", btn.textContent === String(width));
+      const size = sizes.find(s => s[0] === width);
+      const src = "../.screenshots/preview/" + width + "-" + select.value + ".png";
+      title.textContent = select.selectedOptions[0].textContent + " · " + size.join(" × ");
+      capture.alt = title.textContent;
+      capture.src = src;
+      document.getElementById("full").href = src;
+    }
+    for (const [n] of sizes) {
+      const button = document.createElement("button");
+      button.textContent = n;
+      button.addEventListener("click", () => { width = n; render(); });
+      tabs.appendChild(button);
+    }
+    select.addEventListener("change", render);
+    document.querySelectorAll(".pager button").forEach((btn, i) => btn.addEventListener("click", () => {
+      select.selectedIndex = (select.selectedIndex + (i ? 1 : -1) + select.length) % select.length;
+      render();
+    }));
+    capture.addEventListener("error", () => { title.textContent = "სურათები არ მოიძებნა. გაუშვი node tools/responsive.cjs"; });
+    render();
+  </script>
+</body>
+</html>

@@ -2,54 +2,30 @@
 <html lang="ka">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ორი ESP32 ESP-NOW-ით</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE everyday lesson sheet for a school electronics class
-   IDEA two boards wired up on a green cutting mat, photographed from above, with a lab card underneath
-   PICTURE both ESP32 boards with LED, 220 Ω resistor and button, the ESP-NOW link arcing between antennas; buttons are clickable
-   COLOUR white page, cutting-mat green band, wire colours (orange LED, blue button, black GND), solder yellow for the radio link
-   TYPE Noto Sans Georgian 800 + Noto Sans Georgian, JetBrains Mono for pins and code
-   LAYOUT title and facts on top, full-width mat with the diagram, then wiring, code side by side, steps; all stacks below 760px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#151a1e,#e6ece9);--mute:light-dark(#56616a,#9eaba5);--line:light-dark(#dfe5e2,#26312c);--panel:light-dark(#f2f6f4,#16201c);--mat:light-dark(#1f5c47,#173f32);--sun:#ffd166;--or:#ff8a1f;--bl:#3b82f6}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Georgian',system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h2{font-size:clamp(24px,3vw,32px);margin-bottom:18px}
-code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-pre,.scroll{overflow-x:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<meta name="theme-color" content="#f4f8ff">
+<link rel="icon" href="../../assets/mark.svg">
+<script src="../../js/theme.js"></script>
+<link rel="stylesheet" href="../../css/system.css">
+<link rel="stylesheet" href="lab.css">
 </head>
-<body>
-
-<style>
-/* დამატებულია: დაბრუნება საიტზე (ელექტრული ინჟინერიის საიტის სტილი) */
-@font-face{font-family:"aa";src:url("../../assets/fonts/aa.woff2") format("woff2"),url("../../assets/fonts/aa.ttf") format("truetype");font-display:swap}
-.site-back{padding-top:16px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.site-back a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-family:"aa","Noto Sans Georgian",sans-serif;font-size:17px;line-height:1.2}
-.site-back a:hover{background:var(--panel)}
-.site-back a:focus-visible{outline:3px solid #d97706;outline-offset:2px}
-</style>
-<nav class="site-back" aria-label="საიტის ნავიგაცია"><div class="wrap"><a href="../../index.html">← უკან</a></div></nav>
-
-<style>
-.top{padding-bottom:28px}
-.top h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
-.lead{font-size:17px;max-width:66ch;margin:16px 0 22px;color:var(--ink)}
-.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0}
-.facts div{display:flex;gap:8px;align-items:baseline}
-.facts dt{color:var(--mute);font-size:14px}
-.facts dd{margin:0;font-weight:600;white-space:nowrap}
-</style>
-<header class="band top">
+<body data-grade="10">
+<header class="topbar">
+  <div class="topbar-inner glass">
+    <a class="brand" href="../../index.html" aria-label="EEL.ge — მთავარი გვერდი">
+      <img width="38" height="42" src="../../assets/mark.svg" alt="">EEL<span>.ge</span>
+    </a>
+    <nav class="main-nav" aria-label="პრაქტიკული გაკვეთილი"></nav>
+    <div class="topbar-tools">
+      <a href="../../index.html#/10/theory" class="lab-back">X კლასი</a>
+      <button type="button" class="theme-toggle"></button>
+    </div>
+  </div>
+</header>
+<nav class="mobile-nav glass" aria-label="პრაქტიკული გაკვეთილი"></nav>
+<main>
+<header class="band top" id="intro">
   <div class="wrap">
     <h1>ორი ESP32: ღილაკი ერთზე, LED მეორეზე</h1>
     <p class="lead">ორივე დაფას ერთნაირი წრედი აქვს. ESP-NOW-ით ისინი ერთმანეთს სამ ცვლადს უგზავნიან: მთვლელს, დროს და ღილაკის მდგომარეობას. ერთ დაფაზე ღილაკს რომ დააჭერ, მეორეზე LED აინთება. კოდებში მხოლოდ მეორე დაფის MAC მისამართი განსხვავდება.</p>
@@ -63,42 +39,8 @@ pre,.scroll{overflow-x:auto}
   </div>
 </header>
 
-<style>
-.mat{background-color:var(--mat);background-image:linear-gradient(#ffffff1f 1px,transparent 1px),linear-gradient(90deg,#ffffff1f 1px,transparent 1px),linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;color:#eef6f1}
-.bench{max-width:1220px;margin:0 auto}
-.bench svg{display:block;width:100%;height:auto}
-.bench text{font-family:'Noto Sans Georgian',system-ui,sans-serif;fill:#eef6f1}
-.bench .pl{font:600 12px 'JetBrains Mono',monospace;fill:#93a6b8}
-.bench .pl.r{text-anchor:end}
-.bench .pl.on{fill:#fff;font-weight:700}
-.bench .m1{font:800 15px 'JetBrains Mono',monospace;fill:#39434d;text-anchor:middle}
-.bench .m2{font:600 10px 'JetBrains Mono',monospace;fill:#4a5561;text-anchor:middle}
-.bench .m3{font:600 8px 'JetBrains Mono',monospace;fill:#8b9aaa;text-anchor:middle}
-.bench .lb{font-size:16px;font-weight:800;text-anchor:middle}
-.bench .ls{font-size:13.5px;fill:#cfe6da;text-anchor:middle}
-.bench .nm{font-size:28px;font-weight:800}
-.bench .sb{font-size:15px;fill:#cfe6da}
-.bench .ln{font-size:21px;font-weight:800;fill:var(--sun)}
-.bench .lc{font:600 15px 'JetBrains Mono',monospace;fill:#fff}
-.bench .w0{fill:none;stroke:#00000066;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.bench .w1{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
-.bench .w2{fill:none;stroke:#ffffff45;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.bench .air0{fill:none;stroke:#ffd16633;stroke-width:12;stroke-linecap:round}
-.bench .air{fill:none;stroke:var(--sun);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1 13}
-.bench .air.go{animation:flow 1.1s linear infinite}
-.bench .air.idle{opacity:.35}
-@keyframes flow{to{stroke-dashoffset:-14}}
-.bench [data-u]{cursor:pointer;outline:none}
-.bench [data-u] .hit{fill:transparent;stroke:transparent;stroke-width:2.5}
-.bench [data-u]:hover .hit{stroke:#ffffff66}
-.bench [data-u]:focus-visible .hit{stroke:#fff;stroke-dasharray:5 4}
-.under{max-width:1220px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;font-size:15px;color:#d9ece2}
-.under .hint{flex:1 1 280px;font-weight:600;color:#fff}
-.sw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.sw i{width:26px;height:6px;border-radius:3px;display:inline-block;box-shadow:0 0 0 1px #0004}
-</style>
-<section class="band mat" aria-label="წრედის სქემა">
-  <div class="bench" id="bench"><svg role="img" aria-label="ორი ESP32 დაფა: თითოეულზე LED 220 ომიანი რეზისტორით IO23-ზე და ღილაკი IO18-ზე, ერთმანეთს ESP-NOW-ით უკავშირდებიან"></svg></div>
+<section class="band mat" id="circuit" aria-label="წრედის სქემა">
+  <div class="bench" id="bench"><svg role="group" aria-label="ორი ESP32 დაფა: თითოეულზე LED 220 ომიანი რეზისტორით IO23-ზე და ღილაკი IO18-ზე, ერთმანეთს ESP-NOW-ით უკავშირდებიან"></svg></div>
   <div class="under">
     <span class="hint">ნახატზე ღილაკს დააჭირე და ნახავ, რომელ დაფაზე აინთება LED.</span>
     <span class="sw"><i style="background:var(--or)"></i>LED-ის სიგნალი</span>
@@ -107,23 +49,6 @@ pre,.scroll{overflow-x:auto}
   </div>
 </section>
 
-<style>
-.wire{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:0 12px 10px 0;border-bottom:2px solid var(--ink)}
-td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td.pin{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 1px #0003}
-.kit{background:var(--panel);border-radius:10px;padding:20px 22px}
-.kit h3,.trouble h3{margin:0 0 10px;font-size:18px}
-.kit ul{margin:0 0 16px;padding-left:20px}
-.kit li{margin:4px 0}
-.kit p{margin:0;font-size:15px;color:var(--mute)}
-.bands{display:inline-flex;gap:3px;vertical-align:-2px;margin-left:6px}
-.bands b{width:7px;height:14px;border-radius:2px;display:inline-block}
-@media(max-width:760px){.wire{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);min-width:6.5em;font-family:'Noto Sans Georgian',sans-serif;font-weight:400}}
-</style>
 <section class="band" id="wiring">
   <div class="wrap">
     <h2>მიერთება ორივე დაფაზე ერთნაირია</h2>
@@ -141,7 +66,7 @@ td.pin{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap
         <h3>თითო დაფას სჭირდება</h3>
         <ul>
           <li>1 LED</li>
-          <li>1 რეზისტორი 220 Ω<span class="bands" aria-label="წითელი, წითელი, ყავისფერი"><b style="background:#c62828"></b><b style="background:#c62828"></b><b style="background:#5d4037"></b></span></li>
+          <li>1 რეზისტორი 220 Ω<span class="bands" role="img" aria-label="წითელი, წითელი, ყავისფერი"><b style="background:#c62828"></b><b style="background:#c62828"></b><b style="background:#5d4037"></b></span></li>
           <li>1 ოთხფეხა ღილაკი</li>
           <li>4 სადენი და პატარა breadboard</li>
         </ul>
@@ -151,25 +76,6 @@ td.pin{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap
   </div>
 </section>
 
-<style>
-.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.code{background:#0f1720;color:#e6edf3;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.code header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-bottom:1px solid #ffffff1a}
-.code header b{font-size:18px}
-.code header span{font-size:14px;color:#9fb0c0}
-.code pre{margin:0;padding:16px 18px 20px;font-size:13.5px;line-height:1.55;flex:1}
-.code mark{background:#ffd16633;color:#fff;border-radius:3px;box-shadow:-6px 0 0 #ffd16633,6px 0 0 #ffd16633}
-.copy{font:600 15px 'Noto Sans Georgian',sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;cursor:pointer;white-space:nowrap}
-.copy:hover{background:#ffffff24}
-.copy:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-/* დამატებულია: ჩამოტვირთვის ბმული კოპირების გვერდით */
-.code header{flex-wrap:wrap}
-.code .acts{display:flex;flex-wrap:wrap;gap:8px}
-a.copy{display:inline-flex;align-items:center;text-decoration:none}
-.note{margin:0 0 18px;max-width:70ch}
-.note mark{background:#ffd16666;color:inherit;padding:0 4px;border-radius:3px}
-@media(max-width:900px){.codes{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section class="band" id="code" style="padding-top:0">
   <div class="wrap">
     <h2>რა ჩაიწერება თითოეულ დაფაზე</h2>
@@ -311,18 +217,6 @@ void loop() {
   </div>
 </section>
 
-<style>
-.run{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.steps{margin:0;padding-left:24px}
-.steps li{margin:0 0 14px;padding-left:6px}
-.steps li::marker{font-weight:800}
-.trouble{border-top:2px solid var(--ink);padding-top:14px}
-.trouble dl{margin:0}
-.trouble dt{font-weight:700;margin-top:12px}
-.trouble dd{margin:2px 0 0;color:var(--mute)}
-.foot{margin-top:28px;font-size:14px;color:var(--mute)}
-@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section class="band" id="run" style="padding-top:0">
   <div class="wrap">
     <h2>გაშვება ოთხ ნაბიჯად</h2>
@@ -349,6 +243,11 @@ void loop() {
   </div>
 </section>
 
+</main>
+<script src="../../js/icons.js"></script>
+<script src="../../js/core.js"></script>
+<script src="../../js/code.js"></script>
+<script src="lab.js"></script>
 <script>
 {
 const fig=document.getElementById('bench');
@@ -472,20 +371,6 @@ const ro=new ResizeObserver(()=>draw(false));
 ro.observe(fig);
 draw(true);
 
-document.querySelectorAll('[data-copy]').forEach(btn=>{
-  btn.addEventListener('click',async()=>{
-    const el=document.getElementById(btn.dataset.copy);
-    try{
-      await navigator.clipboard.writeText(el.textContent);
-      btn.textContent='დაკოპირდა';
-    }catch(err){
-      const r=document.createRange();r.selectNodeContents(el);
-      const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
-      btn.textContent='მონიშნულია, დააჭირე Ctrl+C';
-    }
-    setTimeout(()=>{btn.textContent='კოპირება';},2200);
-  });
-});
 }
 </script>
 </body>
