@@ -1,3 +1,12 @@
+/* Klde covers Georgian and numerals. Keep AA for Latin display lettering. */
+@font-face {
+  font-family: "Klde";
+  src: url("../assets/fonts/Klde-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "aa";
   src: url("../assets/fonts/aa.woff2") format("woff2"),
@@ -27,7 +36,7 @@
 }
 
 :root {
-  --font-head: "aa", sans-serif;
+  --font-head: "Klde", "aa", sans-serif;
   --font-body: "rr", "Noto Sans Georgian", sans-serif;
   --font-code: ui-monospace, Consolas, Menlo, "rr", monospace;
   --maxw: 1256px;
@@ -43,7 +52,7 @@
   --surface-2: #edf2fb;
   --text: #101e3d;
   --text-soft: #344766;
-  --muted: #556888;
+  --muted: #495e80;
   --border: #d8e2f1;
   --border-strong: #b4c6e1;
   --panel-bg: rgb(255 255 255 / 78%);
@@ -51,10 +60,10 @@
   --rim: #ffffffed;
   --shadow: 0 8px 30px #3152820c, 0 2px 5px #31528206, inset 0 1px var(--rim);
   --shadow-lift: 0 15px 40px #3152821c, 0 4px 10px #3152820a;
-  --blue: #1a60ed;
+  --blue: #1459df;
   --blue-soft: #e7f0ff;
   --g8: var(--blue); --g8-soft: var(--blue-soft);
-  --g9: #007369; --g9-soft: #dbf7f1;
+  --g9: #006b61; --g9-soft: #dbf7f1;
   --g10: #7340d7; --g10-soft: #efe8ff;
   --accent: var(--blue);
   --accent-soft: var(--blue-soft);
@@ -81,7 +90,7 @@
   --surface-2: #1c2b46;
   --text: #edf4ff;
   --text-soft: #c8d7ef;
-  --muted: #a4b6d3;
+  --muted: #b3c4df;
   --border: #2c3d5b;
   --border-strong: #465f84;
   --panel-bg: rgb(19 31 52 / 86%);
@@ -140,6 +149,18 @@ body:has(dialog[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .topbar-inner {
+  position: relative;
+  isolation: isolate;
+  --edge: #ffffffed;
+  --bevel: #8fb5ed35;
+  border-color: transparent;
+  background:
+    linear-gradient(112deg, #fff4, #e3f6ff18 28%, transparent 68%, #cee0ff30),
+    rgb(248 252 255 / 65%);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  box-shadow: 0 9px 32px -10px #234a8a2b, 0 2px 5px #0e32610a,
+    inset 0 2px 4px var(--rim), inset 0 -3px 8px var(--bevel), 0 0 0 1px #638bc320;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -152,11 +173,30 @@ body:has(dialog[open]) { overflow: hidden; }
   pointer-events: auto;
   transition: height .32s, transform .32s, max-width .42s cubic-bezier(.16,.75,.24,1), background-color .3s;
 }
+[data-theme=dark] .topbar-inner {
+  --edge: #d3ecff96;
+  --bevel: #558de321;
+  background: linear-gradient(114deg,#a4c6ff16,transparent 36% 78%,#8eb9ff12), rgb(13 26 49 / 67%);
+}
+.topbar-inner::before, .topbar-inner::after {
+  content: ""; pointer-events: none; position: absolute; inset: -1px; border-radius: inherit; z-index: -1;
+}
+.topbar-inner::before {
+  padding: 1px;
+  background: linear-gradient(162deg,var(--edge),#9fbdec28 29%,transparent 62%,var(--edge));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.topbar-inner::after {
+  background: radial-gradient(150px 50px at var(--light-x,50%) 0, var(--edge), transparent 90%);
+  transition: opacity .33s; opacity: 0;
+}
+.topbar-inner:is(:hover,:active)::after { opacity: .58; }
 .compact .topbar-inner {
-  max-width: 1120px;
+  max-width: 1168px;
   height: 62px;
   transform: translateY(-11px);
-  background-color: color-mix(in srgb, var(--surface) 84%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
 }
 .brand {
   display: inline-flex;
@@ -173,14 +213,14 @@ body:has(dialog[open]) { overflow: hidden; }
 .main-nav, .topbar-tools, .nav-link, .theme-toggle, .progress-toggle {
   display: flex; align-items: center; justify-content: center;
 }
-.main-nav { position: relative; gap: 2px; isolation: isolate; }
+.main-nav { position: relative; gap: 2px; isolation: isolate; white-space: nowrap; }
 .nav-link, .theme-toggle, .progress-toggle {
   font: 400 .99rem/1.25 var(--font-body);
   min-height: var(--tap);
   text-decoration: none;
   color: var(--text-soft);
   gap: 8px;
-  padding: 0 clamp(11px, 1.12vw, 18px);
+  padding: 0 clamp(9px, .84vw, 13px);
   border-radius: 28px;
   border: 0;
   background: transparent;
@@ -192,28 +232,38 @@ body:has(dialog[open]) { overflow: hidden; }
 .nav-indicator {
   position: absolute; inset: 0 auto 0 0;
   z-index: -1; border-radius: 28px;
-  background: var(--blue-soft);
-  box-shadow: inset 0 0 0 1px #477fff10;
-  transition: transform .45s cubic-bezier(.26,1.16,.42,1), width .34s;
+  background: linear-gradient(165deg, var(--rim), transparent 36%, #679aff16), var(--blue-soft);
+  box-shadow: 0 3px 9px #174da218, inset 0 1px 1px var(--edge), inset 0 0 0 1px #77a7fd47;
+  pointer-events: none;
+  transition: transform .44s cubic-bezier(.22,.94,.29,1.04), width .38s cubic-bezier(.22,.9,.3,1);
 }
-.topbar-tools { gap: 12px; }
-.theme-toggle { width: 44px; padding: 0; border: 1px solid var(--border); color: var(--text); }
-.theme-toggle:hover { background: var(--surface-2); }
+.topbar-tools { gap: 8px; flex: none; }
+.theme-toggle, .nav-tool {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  padding: 0; border: 1px solid var(--border); color: var(--text);
+  border-radius: 50%; background: transparent; transition: background-color .2s, color .2s;
+}
+.nav-tool:hover, .theme-toggle:hover { background: var(--surface-2); color: var(--blue); }
+.lab-shortcut { display: none; }
+.lab-shortcut[aria-current] { background: var(--blue); color: var(--on-accent); }
 .theme-toggle:hover svg { transform: rotate(20deg); }
 .progress-toggle { background: var(--text); color: var(--bg); padding: 0 18px; }
 .progress-toggle:hover { background: var(--blue); color: var(--on-accent); }
 .mobile-nav { display: none; }
 
-@media (max-width: 1160px) {
+@media (max-width: 1260px) {
   .topbar-inner { gap: 10px; padding-inline: 20px 14px; }
-  .nav-link { padding: 0 10px; gap: 6px; font-size: .87rem; }
+  .nav-link { padding: 0 9px; gap: 6px; font-size: .92rem; }
   .progress-toggle { width: 44px; padding: 0; }
   .progress-toggle span { display: none; }
   .topbar-tools { gap: 8px; }
 }
-@media (max-width: 960px) {
-  .main-nav .nav-link { font-size: .84rem; padding: 0 8px; }
+@media (min-width: 820px) and (max-width: 1080px) {
+  .main-nav .nav-link { font-size: .89rem; padding: 0 clamp(6px,.92vw,10px); }
   .main-nav .nav-link svg { display: none; }
+  .topbar-tools { gap: 4px; }
+}
+@media (max-width: 960px) {
   .brand { font-size: 26px; }
   .brand img { width: 30px; }
   .topbar { padding: 16px 20px 0; }
@@ -229,6 +279,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .topbar-inner { padding: 0 10px 0 16px; height: 60px; }
   .compact .topbar-inner { height: 54px; transform: translateY(-5px); }
   .main-nav { display: none; }
+  .lab-shortcut { display: grid; }
+  .topbar-tools { gap: 4px; }
   .brand { font-size: 25px; }
   .brand img { width: 29px; height: 34px; margin-right: 5px; }
 
@@ -309,7 +361,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .mobile-nav .nav-indicator {
     inset-block: 6px; display: grid; place-items: center;
     background: none; box-shadow: none; pointer-events: none;
-    transition: transform .46s cubic-bezier(.3,1.22,.44,1);
+    transition: transform .44s cubic-bezier(.22,.89,.27,1.07), width .32s;
   }
   .mobile-nav .nav-indicator::before {
     content: ""; position: absolute;
@@ -341,6 +393,36 @@ body:has(dialog[open]) { overflow: hidden; }
     .mobile-nav .nav-link[aria-current] { outline: 3px solid Highlight; }
   }
 }
+
+@media (max-width: 369px) {
+  .topbar { padding-inline: 8px; }
+  .topbar-inner { padding-inline: 10px 6px; gap: 2px; }
+  .brand { font-size: 21px; }
+  .brand img { width: 24px; }
+  .topbar-tools { gap: 0; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar .topbar-inner { background: var(--surface); }
+}
+/* Changing themes never interpolates text through the background colour. */
+.theme-changing *, .theme-changing *::before, .theme-changing *::after { transition: none !important; }
+[data-motion=theme]::view-transition-old(root), [data-motion=theme]::view-transition-new(root) {
+  animation: none; mix-blend-mode: normal;
+}
+[data-motion=theme]::view-transition-new(root) { animation: illuminate .36s cubic-bezier(.33,.8,.36,1) both; }
+@keyframes illuminate {
+  from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(145vmax at var(--theme-x) var(--theme-y)); }
+}
+/* Only snapshot shared elements. The page and dock remain live and clickable. */
+:root[data-motion=page] { view-transition-name: none; }
+[data-motion=page]::view-transition, [data-motion=page]::view-transition-group(*) { pointer-events: none; }
+[data-motion=page] :is([data-grade="8"] .grade-head, .grade-card[data-g="8"]) .grade-image { view-transition-name: grade-atom; }
+[data-motion=page] :is([data-grade="9"] .grade-head, .grade-card[data-g="9"]) .grade-image { view-transition-name: grade-chip; }
+[data-motion=page] :is([data-grade="10"] .grade-head, .grade-card[data-g="10"]) .grade-image { view-transition-name: grade-board; }
+[data-motion=page] :is(.lab-heading, .lab-invite) .lab-symbol { view-transition-name: lab-icon; }
+[data-motion=page] :is(.lesson-head h1, .lesson-link:focus .lesson-title) { view-transition-name: lesson-title; }
+[data-motion=page]::view-transition-group(*) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2,.76,.24,1); }
 
 /* Shared dark editor, both inline and in the practical lab. */
 .snippet, .code {

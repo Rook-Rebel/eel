@@ -3,6 +3,11 @@
   "use strict";
   var EE = window.EE = window.EE || {};
   var ICONS = {
+    search: '<circle cx="10.8" cy="10.8" r="7.8"/><path d="m17 17 4 4"/>',
+    expand: '<path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4"/>',
+    shrink: '<path d="M3 8h4a1 1 0 0 0 1-1V3m8 0v4a1 1 0 0 0 1 1h4M3 16h4a1 1 0 0 1 1 1v4m8 0v-4a1 1 0 0 1 1-1h4"/>',
+    route: '<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H18a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10.5"/>',
+    enter: '<path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     right: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',

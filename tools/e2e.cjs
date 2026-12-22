@@ -107,10 +107,10 @@ async function currentQuestion(page, scope) {
       await document.fonts.ready;
       const st = {};
       document.fonts.forEach((f) => { st[f.family.replace(/"/g, "")] = (st[f.family.replace(/"/g, "")] || "") + f.status + " "; });
-      return { aa: document.fonts.check('16px aa'), rr: document.fonts.check('16px rr'), st };
+      return { klde: document.fonts.check('16px Klde', 'გაკვეთილი'), rr: document.fonts.check('16px rr'), st };
     });
-    ok(fonts.aa && fonts.rr, `ფონტები: aa=${fonts.aa} rr=${fonts.rr}`);
-    ok(/loaded/.test(fonts.st.aa || "") && /loaded/.test(fonts.st.rr || ""), `ფონტის ფაილები ჩაიტვირთა: ${JSON.stringify(fonts.st)}`);
+    ok(fonts.klde && fonts.rr, `ფონტები: Klde=${fonts.klde} rr=${fonts.rr}`);
+    ok(/loaded/.test(fonts.st.Klde || "") && /loaded/.test(fonts.st.rr || ""), `ფონტის ფაილები ჩაიტვირთა: ${JSON.stringify(fonts.st)}`);
     // ეკრანის ანაბეჭდები
     const shotRoutes = ["/", "/8/theory", "/9/practice", "/10/theory", "/10/test", "/8/lesson/8.3", "/9/lesson/9.1", "/10/lesson/10.7", "/9/mistakes"];
     for (const r of shotRoutes) {
@@ -416,7 +416,7 @@ async function currentQuestion(page, scope) {
     await page.goto(FILE + "#/8/practice/all");
     await page.waitForTimeout(200);
     ok((await page.$$(".practice-root .q-card")).length === 1, "file://: ვარჯიში მუშაობს");
-    const f = await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px aa") && document.fonts.check("16px rr"); });
+    const f = await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check("16px Klde", "გაკვეთილი") && document.fonts.check("16px rr"); });
     ok(f, "file://: ფონტები");
     ok(page._errors.length === 0, `file:// შეცდომები: ${page._errors.join(" | ")}`);
     await ctx.close();

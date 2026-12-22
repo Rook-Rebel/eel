@@ -35,7 +35,7 @@
     const percent = Math.round(read * 100 / lessons.length);
     const started = read || S.practiceStats(g).a || S.getTest(g + "-1") || S.getResult(g + "-1");
     return '<article class="grade-card" data-g="' + g + '">' +
-      '<div class="card-intro"><h3><a href="#/' + g + '/theory"><span>' + D.roman(g) + '</span> კლასი</a></h3>' +
+      '<span class="card-light" aria-hidden="true"></span><div class="card-intro"><h3><a href="#/' + g + '/theory"><span>' + D.roman(g) + '</span> კლასი</a></h3>' +
       '<p>' + ui.grades[g].topic + '</p>' + ui.gradeImage(g) + '</div>' +
       '<div class="mini-progress"><div class="progress-numbers"><span>' + icon("book", 16) +
       read + " / " + lessons.length + ' გაკვეთილი</span><strong>' + percent + '%</strong></div>' +
@@ -43,6 +43,35 @@
       '<a class="gc-go" href="' + (started ? ui.resume(g) : "#/" + g + "/theory") + '">' +
       (read === lessons.length ? "გაკვეთილების გამეორება" : started ? "სწავლის გაგრძელება" : "სწავლის დაწყება") +
       icon("right", 19) + '</a></article>';
+  }
+
+  // Normalize against a stable parent for the hero. A touch lights the card without capturing a scroll.
+  function track(element, target, tilt) {
+    let frame;
+    function update(e) {
+      if (EE.reducedMotion() || (!tilt && e.pointerType !== "mouse")) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = element.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        target.style.setProperty("--px", x * 2 - 1);
+        target.style.setProperty("--py", y * 2 - 1);
+        target.classList.add("lit");
+      });
+    }
+    function leave() {
+      cancelAnimationFrame(frame);
+      target.classList.remove("lit");
+      target.style.removeProperty("--px");
+      target.style.removeProperty("--py");
+    }
+    element.addEventListener("pointerdown", update, { passive: true });
+    element.addEventListener("pointermove", update, { passive: true });
+    element.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") leave(); });
+    element.addEventListener("pointerleave", leave);
+    element.addEventListener("pointercancel", leave);
+    EE.onCleanup(leave);
   }
 
   EE.home = function (app, extra) {
@@ -71,10 +100,15 @@
     });
 
     const art = EE.$(".artboard", app);
+    track(EE.$(".hero", app), art, false);
+    EE.$$(".grade-card", app).forEach(card => track(card, card, true));
     const power = EE.$(".power", art);
     function toggle() {
       const off = art.classList.toggle("off");
       power.setAttribute("aria-pressed", String(!off));
+      if (!off && !EE.reducedMotion()) {
+        EE.$(".orbit", art).animate?.([{ opacity: .8, transform: "scale(.8)" }, { opacity: .33, transform: "scale(1)" }], { duration: 600, easing: "ease-out" });
+      }
       EE.announce(off ? "ნათურა გამორთულია" : "ნათურა ანთია");
     }
     power.addEventListener("click", toggle);
@@ -84,6 +118,7 @@
     EE.$(".demo", app).addEventListener("click", () => {
       if (!demo) demo = EE.widgets.circuitSim();
       ui.openPanel("წრედის სიმულატორი", demo);
+      demo.after(EE.el('<a class="demo-lab" href="#/lab">' + icon("flask", 18) + ' EEL Lab ' + icon("right", 18) + '</a>'));
     });
   };
 })(window.EE);

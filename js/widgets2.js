@@ -32,7 +32,7 @@
      9.1 ომის კანონის კალკულატორი
      ===================================================== */
   W.ohmCalc = function () {
-    var sh = EE.widgetShell("ომის კანონის კალკულატორი", "bolt");
+    var sh = EE.widgetShell("ohmCalc");
     sh.body.innerHTML =
       '<p class="widget-hint">შეცვალე ძაბვა (U) და წინაღობა (R) — დენის ძალა (I) მაშინვე გამოითვლება.</p>' +
       '<div class="w-grid2">' +
@@ -57,8 +57,11 @@
     ctr.appendChild(u.el); ctr.appendChild(r.el);
     var bar = EE.el('<div><div class="muted" style="font-size:.9rem">დენის ძალა</div><div class="bar amber" style="height:12px"><span></span></div></div>');
     ctr.appendChild(bar);
+    var plot = H.plot(u, { title: "ძაბვა და დენის ძალა", xUnit: "V", yUnit: "A", value: function (v) { return v / r.value(); } });
+    out.after(plot.root);
     function paint() {
       var U = u.value(), R = r.value(), I = U / R;
+      plot.draw();
       out.innerHTML = '<span>I = U / R = ' + U + " V / " + R + " Ω =</span>" + '<span class="big amber">' + fmtA(I) + "</span>";
       bar.querySelector("span").style.width = Math.min(100, (I / 8) * 100) + "%";
     }
@@ -108,7 +111,7 @@
      9.3 კოდის ტრასერი: setup() ერთხელ, loop() თავიდან
      ===================================================== */
   W.codeTracer = function () {
-    var sh = EE.widgetShell("კოდის ტრასერი", "step");
+    var sh = EE.widgetShell("codeTracer");
     var lines = ["void setup() {", "  pinMode(13, OUTPUT);", "}", "", "void loop() {", "  digitalWrite(13, HIGH);", "  delay(500);", "  digitalWrite(13, LOW);", "  delay(500);", "}"];
     var msgs = {
       0: "პროგრამა იწყება: Arduino ჯერ <b>setup()</b>-ში შედის.",
@@ -174,7 +177,7 @@
      9.4 ვირტუალური Arduino: pinMode + digitalWrite
      ===================================================== */
   W.virtualArduino = function () {
-    var sh = EE.widgetShell("ვირტუალური Arduino და LED", "bulb");
+    var sh = EE.widgetShell("virtualArduino");
     sh.body.innerHTML =
       '<p class="widget-hint">აირჩიე pinMode-ისა და digitalWrite-ის მნიშვნელობები და ნახე, რა მოუვა მე-13 პინზე მიერთებულ LED-ს.</p>' +
       '<div class="w-grid2"><div><div class="w-row r1"></div><div class="w-row r2"></div><div class="code-col" style="margin-top:12px"></div></div>' +
@@ -208,7 +211,7 @@
      9.4 ms ↔ წამი
      ===================================================== */
   W.msConverter = function () {
-    var sh = EE.widgetShell("მილიწამი ↔ წამი", "clock");
+    var sh = EE.widgetShell("msConverter");
     var id1 = EE.uid("ms"), id2 = EE.uid("s");
     sh.body.innerHTML =
       '<p class="widget-hint">delay()-ში დრო მილიწამებში (ms) იწერება. 1000 ms = 1 წამი. ჩაწერე რიცხვი ნებისმიერ ველში.</p>' +
@@ -233,7 +236,7 @@
      ===================================================== */
   W.potentiometer = function (opts) {
     opts = opts || {};
-    var sh = EE.widgetShell("პოტენციომეტრი და analogRead()", "refresh");
+    var sh = EE.widgetShell("potentiometer");
     sh.body.innerHTML =
       '<p class="widget-hint">მოაბრუნე პოტენციომეტრის ტარი (სლაიდერით). A0-ზე ძაბვა უწყვეტად იცვლება, analogRead() კი მას 0–1023 რიცხვად აქცევს.</p>' +
       '<div class="w-grid2"><div class="w-stage" style="margin:0"><svg viewBox="0 0 200 170" role="img" aria-label="პოტენციომეტრის ტარი">' +
@@ -254,6 +257,8 @@
     var code = H.codeLines(["int sensorValue = analogRead(A0);", "// sensorValue = 512"], { label: "კოდი" });
     sh.body.querySelector(".code-col").appendChild(code.el);
     var svg = sh.body.querySelector(".w-stage > svg");
+    var plot = H.plot(r, { title: "მობრუნება და ძაბვა", xUnit: "%", yUnit: "V", value: function (percent) { return percent / 20; } });
+    sh.body.appendChild(plot.root);
     function arcPath(f) {
       // -225°-დან (0) -315°-მდე (100%) — 270° რკალი
       var a0 = 135, a = a0 + 270 * f;
@@ -264,6 +269,7 @@
     }
     function paint() {
       var f = r.value() / 100;
+      plot.draw();
       var V = 5 * f;
       var val = Math.round((V / 5) * 1023);
       svg.querySelector(".knob").style.transform = "rotate(" + (-135 + 270 * f) + "deg)";
@@ -281,7 +287,7 @@
      9.6 if/else ტრასერი ოპერატორებით
      ===================================================== */
   W.ifElseTracer = function () {
-    var sh = EE.widgetShell("if/else ტრასერი", "step");
+    var sh = EE.widgetShell("ifElseTracer");
     sh.body.innerHTML =
       '<p class="widget-hint">შეცვალე <code class="inline">distance</code> და შედარების ოპერატორი. ნახე, რომელი ბლოკი სრულდება და რა ემართება LED-ს.</p>' +
       '<div class="w-grid2"><div><div class="ctl"></div><div class="w-row op" style="margin-top:8px"></div></div>' +
@@ -316,7 +322,7 @@
      9.7 Blink-ის სიმულაცია ტაიმლაინით
      ===================================================== */
   W.blinkSim = function () {
-    var sh = EE.widgetShell("Blink-ის სიმულაცია", "bulb");
+    var sh = EE.widgetShell("blinkSim");
     sh.body.innerHTML =
       '<p class="widget-hint">შეცვალე delay-ის მნიშვნელობა და ნახე, როგორ იცვლება ციმციმის სიჩქარე. ქვემოთ ტაიმლაინზე ჩანს, როდის იყო LED ჩართული (HIGH) და როდის — გამორთული (LOW).</p>' +
       '<div class="w-grid2"><div class="code-col"></div><div>' +
@@ -387,7 +393,7 @@
      9.8 ამოიცანი სენსორი სურათით
      ===================================================== */
   W.sensorGuess = function () {
-    var sh = EE.widgetShell("ამოიცანი სენსორი სურათით", "target");
+    var sh = EE.widgetShell("sensorGuess");
     var S = H.SENSORS;
     var keys = ["ultrasonic", "pir", "water", "dht11", "ldr"];
     var names = { ultrasonic: "მანძილის სენსორი", pir: "მოძრაობის სენსორი", water: "წყლის დონის სენსორი", dht11: "ტემპერატურისა და ტენიანობის სენსორი", ldr: "სინათლის სენსორი (ფოტორეზისტორი)" };
@@ -435,7 +441,7 @@
      10.1 რეზისტორის შერჩევა LED-ისთვის
      ===================================================== */
   W.ledResistor = function () {
-    var sh = EE.widgetShell("LED-ის დაცვა: აირჩიე რეზისტორი", "bulb");
+    var sh = EE.widgetShell("ledResistor");
     var VALS = [0, 47, 68, 100, 150, 220, 330, 470, 1000];
     sh.body.innerHTML =
       '<p class="widget-hint">კვება 5 V-ია, LED-ზე ეცემა ≈2 V, LED-ის დასაშვები დენი ≈20 mA. აირჩიე რეზისტორი და ნახე, რა დენი გაივლის.</p>' +
@@ -489,7 +495,7 @@
      10.3 Arduino Uno vs ESP32: „რომელი დაფა შეძლებს?“
      ===================================================== */
   W.compareBoards = function () {
-    var sh = EE.widgetShell("რომელი დაფა შეძლებს?", "target");
+    var sh = EE.widgetShell("compareBoards");
     var tasks = EE.shuffle([
       { t: "მონაცემების ინტერნეტით გაგზავნა Wi-Fi-ით", a: "esp", why: "Wi-Fi ჩაშენებული აქვს მხოლოდ ESP32-ს." },
       { t: "ტელეფონთან Bluetooth-ით დაკავშირება", a: "esp", why: "Bluetooth ESP32-ს აქვს, Arduino Uno R3-ს — არა." },
@@ -542,7 +548,7 @@
      10.4 ვირტუალური ღილაკი → digitalRead → state
      ===================================================== */
   W.digitalReadSim = function () {
-    var sh = EE.widgetShell("ვირტუალური ღილაკი და digitalRead()", "hand");
+    var sh = EE.widgetShell("digitalReadSim");
     sh.body.innerHTML =
       '<p class="widget-hint">დააჭირე და გეჭიროს ღილაკი (ან Space კლავიში). ნახე, რას წაიკითხავს <code class="inline">digitalRead(7)</code>.</p>' +
       '<div class="w-grid2"><div class="code-col"></div><div class="w-stage" style="margin:0;gap:12px">' +
@@ -579,7 +585,7 @@
      10.5 გამოსახულების ნაბიჯ-ნაბიჯ გამოთვლა
      ===================================================== */
   W.exprEval = function () {
-    var sh = EE.widgetShell("გამოთვალე ნაბიჯ-ნაბიჯ", "list");
+    var sh = EE.widgetShell("exprEval");
     var EXPRS = [
       { src: "a + b * 2", steps: function (a, b) { return [["ჩავსვათ", a + " + " + b + " * 2"], ["ჯერ გამრავლება", b + " * 2 = " + b * 2], ["მერე შეკრება", a + " + " + b * 2 + " = " + (a + b * 2)]]; }, val: function (a, b) { return a + b * 2; } },
       { src: "(a + b) * 2", steps: function (a, b) { return [["ჩავსვათ", "(" + a + " + " + b + ") * 2"], ["ჯერ ფრჩხილები", a + " + " + b + " = " + (a + b)], ["მერე გამრავლება", (a + b) + " * 2 = " + (a + b) * 2]]; }, val: function (a, b) { return (a + b) * 2; } },
@@ -615,7 +621,7 @@
      10.6 ლოგიკური ოპერატორები: A, B გადამრთველები
      ===================================================== */
   W.logicSwitches = function () {
-    var sh = EE.widgetShell("ლოგიკური ოპერატორები", "bolt");
+    var sh = EE.widgetShell("logicSwitches");
     sh.body.innerHTML =
       '<p class="widget-hint">ჩართე ან გამორთე A და B. ნახე <code class="inline">A && B</code>, <code class="inline">A || B</code> და <code class="inline">!A</code>-ის შედეგები და ჭეშმარიტობის ცხრილი.</p>' +
       '<div class="w-row sw"></div>' +
@@ -658,7 +664,7 @@
      10.7 if/else სათამაშო მოედანი
      ===================================================== */
   W.ifElsePlayground = function () {
-    var sh = EE.widgetShell("if/else — შეცვალე ცვლადები", "step");
+    var sh = EE.widgetShell("ifElsePlayground");
     var SN = [
       { label: "distance", pin: 8, vars: [{ k: "distance", min: 0, max: 40, v: 20 }],
         code: function (v) { return ["int distance = " + v.distance + ";", "", "if (distance < 20) {", "    digitalWrite(8, HIGH);", "} else {", "    digitalWrite(8, LOW);", "}"]; },
@@ -719,7 +725,7 @@
      10.8 ორი LED: იწინასწარმეტყველე, მერე გაუშვი
      ===================================================== */
   W.twoLedSim = function () {
-    var sh = EE.widgetShell("ორი LED — იწინასწარმეტყველე!", "bulb");
+    var sh = EE.widgetShell("twoLedSim");
     var lines = ["void setup() {", "  pinMode(8, OUTPUT);", "  pinMode(9, OUTPUT);", "}", "", "void loop() {", "  digitalWrite(8, HIGH);", "  digitalWrite(9, LOW);", "  delay(1000);", "", "  digitalWrite(8, LOW);", "  digitalWrite(9, HIGH);", "  delay(1000);", "}"];
     var choices = [
       { k: "alt", t: "მონაცვლეობით ინთება: ჯერ ერთი, მერე მეორე" },

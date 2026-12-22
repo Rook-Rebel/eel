@@ -1,0 +1,75 @@
+/* Command palette */
+body:has(.palette[open]) { overflow: hidden; }
+.palette {
+  padding: 0; margin: min(12vh, 114px) auto 0; color: var(--text);
+  width: min(590px, 100% - 26px); max-width: none; max-height: 80dvh;
+  background: color-mix(in srgb,var(--surface) 95%,transparent);
+  border: 1px solid var(--rim); border-radius: 24px; overflow: hidden;
+  box-shadow: 0 22px 100px #04143845; backdrop-filter: blur(24px);
+}
+.palette[open] { display: flex; flex-direction: column; animation: palette-in .18s ease-out; }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-6px); } }
+.palette::backdrop { background: #050f286e; backdrop-filter: blur(6px); }
+.palette-bar, .palette-foot, .palette [role=option] { display: flex; align-items: center; gap: 12px; }
+.palette-bar { border-bottom: 1px solid var(--border); padding: 12px 14px 12px 20px; color: var(--blue); }
+.palette-bar svg, .palette [role=option] svg { flex: none; }
+.palette-bar input {
+  background: transparent; color: var(--text); border: none; outline: none;
+  font: 1.1rem/1.45 var(--font-body); flex: 1; min-width: 0; padding: 6px 0;
+}
+.palette-bar:focus-within { border-color: var(--blue); }
+.palette-bar input::placeholder { color: var(--muted); }
+.palette-bar button, .match-symbol {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border: none; border-radius: 14px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.palette-bar button { border-radius: 50%; background: var(--surface-2); color: var(--text-soft); }
+#matches { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px; max-height: 53dvh; scroll-padding: 8px; }
+#matches:empty { display: none; }
+.palette [role=option] { border-radius: 16px; padding: 10px; line-height: 1.5; cursor: pointer; }
+.palette [role=option] small { color: var(--muted); display: block; font-size: .88rem; }
+.palette [role=option] > svg { margin-left: auto; opacity: 0; }
+.palette [aria-selected=true] { background: var(--accent-soft); }
+.palette [aria-selected=true] .match-symbol { background: var(--surface); }
+.palette [aria-selected=true] > svg { opacity: 1; color: var(--accent); }
+.palette-foot { border-top: 1px solid var(--border); gap: 22px; padding: 13px 20px; color: var(--muted); font-size: .86rem; }
+.search-empty { padding: 28px; text-align: center; }
+
+/* Reading controls also work in the standalone practical lesson. */
+.focus-row {
+  grid-column: 1/-1; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px; margin-bottom: 16px;
+}
+.focus-row .crumbs { margin: 0; }
+.focus-toggle {
+  border: 1px solid var(--border); border-radius: 22px; background: var(--glass); color: var(--text-soft);
+  font: .92rem/1.25 var(--font-body); padding: 8px 15px; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 9px; flex: none; margin-left: auto;
+}
+.focus-toggle:is(:hover,[aria-pressed=true]) { color: var(--accent); background: var(--accent-soft); }
+.focus-title { display: none; }
+body[data-standalone] .focus-row { max-width: 1200px; margin: 16px auto -20px; width: calc(100% - 56px); }
+body.reading :is(.topbar, .mobile-nav, .site-footer, .lesson-sidebar, .crumbs, .skip-link) { display: none; }
+body.reading:has(.mobile-nav) { padding-bottom: 0; --dock: 0px; }
+html:has(.reading) { scroll-padding: 80px 0 18px; }
+.reading .lesson-page { display: block; padding-top: 0; max-width: 850px; }
+body.reading .focus-row {
+  position: sticky; top: 0; z-index: 35; margin: 0 auto 20px; padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb,var(--bg) 94%, transparent); backdrop-filter: blur(18px);
+}
+.reading .focus-title { display: block; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; color: var(--muted); }
+body[data-standalone].reading .band:not(.mat) { max-width: 900px; }
+@media (max-width: 700px) {
+  .palette { margin-top: max(10px,env(safe-area-inset-top)); border-radius: 20px; }
+  .palette-bar { padding: 8px 9px 8px 14px; gap: 8px; }
+  .palette-bar input { font-size: 1rem; }
+  .palette [role=option] { padding: 10px 8px; gap: 10px; line-height: 1.42; }
+  .palette-foot { display: none; }
+  #matches { max-height: min(49dvh, 420px); }
+  .focus-row { gap: 4px; margin-bottom: 12px; }
+  body[data-standalone] .focus-row { width: calc(100% - 32px); margin-bottom: 0; }
+  .focus-toggle { font-size: .85rem; padding-inline: 10px; gap: 6px; }
+  body:not(.reading) .focus-row .crumbs [aria-current], .focus-row .crumbs span:nth-last-child(2) { display: none; }
+}

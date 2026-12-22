@@ -37,12 +37,12 @@ async function check(browser, [width, height]) {
         })));
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth) problems.push("document overflow");
-        const controls = document.querySelectorAll(".topbar-inner, .nav-link, .grade-card, .btn, .opt, .q-card, .widget-body, .testbar, .lesson-link, .snippet-bar, .class-option, .grade-head, .stack, #panel");
+        const controls = document.querySelectorAll(".topbar-inner, .nav-link, .grade-card, .btn, .opt, .q-card, .widget-body, .testbar, .lesson-link, .snippet-bar, .class-option, .grade-head, .stack, #panel, .instrument-plot, .bench-grid, .meter-strip, .focus-row, .palette, .topic-result, .instrument-list a");
         for (const el of controls) {
           if (el.clientWidth && el.scrollWidth - el.clientWidth > 2) problems.push(el.className + " +" + (el.scrollWidth - el.clientWidth));
         }
         if (!document.querySelector("main h1")) problems.push("no heading");
-        const active = document.querySelectorAll(".nav-link[aria-current]");
+        const active = document.querySelectorAll(".nav-link[aria-current], .lab-shortcut[aria-current]");
         if (active.length !== 2) problems.push("navigation");
         const dock = document.querySelector(".mobile-nav");
         if (dock.clientWidth) {
@@ -96,8 +96,19 @@ async function check(browser, [width, height]) {
     await page.waitForSelector('body[data-grade="8"]');
     await page.click(".theme-toggle");
     await verify("course", true);
+    await page.click("[data-view=map]");
+    assert.equal(await page.locator(".is-map .flow").count(), 6);
+    assert.equal(await page.getAttribute(".is-map .next", "data-lesson"), "8.1");
+    await verify("map", true);
     await page.click('.lesson-link[href="#/8/lesson/8.1"]');
     await page.waitForSelector(".lesson-sidebar");
+    await page.click(".focus-toggle");
+    assert.equal(await page.isVisible(".lesson-sidebar"), false);
+    assert.equal(await page.isVisible(".topbar"), false);
+    assert.equal(await page.isVisible(".mobile-nav"), false);
+    await verify("focus", true);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.isVisible(".lesson-sidebar"), true);
     if (width < 980) {
       await page.click(".lesson-expand");
       await page.waitForSelector("#lessonNav a");
@@ -106,6 +117,11 @@ async function check(browser, [width, height]) {
     }
     await page.click(".read-toggle");
     assert.equal(await page.textContent(".side-count"), "1 / 7");
+    await page.click(".sidebar-head a");
+    await page.waitForSelector(".is-map");
+    assert.equal(await page.getAttribute(".is-map .next", "data-lesson"), "8.2");
+    assert.equal(await page.getAttribute('.is-map [data-lesson="8.1"]', "data-read"), "true");
+    await page.click("[data-view=list]");
     await page.click(".brand");
     await page.waitForSelector(".grade-cards");
     await page.reload();
@@ -117,6 +133,54 @@ async function check(browser, [width, height]) {
     await page.waitForSelector(".widget .switch");
     await page.click(".widget .switch");
     await verify("lesson");
+    await page.click(".open-in-lab");
+    await page.waitForSelector(".lab-detail");
+    await page.click(".lab-toolbar a:first-child");
+    await page.waitForSelector(".instrument-list");
+    assert.equal(await page.locator(".instrument-list a").count(), 32);
+    await page.click(".instrument-library button:last-child");
+    assert.equal(await page.locator('.instrument-list [data-g="8"]:visible').count(), 0);
+    await page.click(width <= 819 ? ".lab-shortcut" : '.main-nav [data-section="lab"]');
+    await page.waitForSelector(".workbench");
+    assert.equal(await page.textContent(".total-i"), "20 mA");
+    await verify("lab", true);
+    await page.click(".connections-mode button:last-child");
+    assert.equal(await page.textContent(".total-i"), "90 mA");
+    assert.equal(await page.textContent(".total-p"), "540 mW");
+    await page.click(".theme-toggle");
+    await verify("lab-dark", true);
+    const graph = page.locator(".workbench .instrument-plot svg[role=img]");
+    await graph.scrollIntoViewIfNeeded();
+    const rect = await graph.boundingBox();
+    const probe = { x: rect.width * (52 + .75 * 340) / 418, y: rect.height / 2 };
+    if (width <= 1024) await graph.tap({ position: probe });
+    else await graph.click({ position: probe });
+    assert.equal(await page.textContent(".total-i"), "135 mA");
+    await page.click(".workbench .switch");
+    assert.equal(await page.textContent(".total-i"), "0 mA");
+    await page.click(".reset-bench");
+    assert.equal(await page.textContent(".total-i"), "20 mA");
+    await page.keyboard.press("Control+k");
+    await page.fill(".palette input", "ომის");
+    await verify("search", true);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector('.lab-detail [data-widget="ohmCalc"]');
+    await page.click(".search-open");
+    await page.fill(".palette input", "სამი მთავარი სიდიდე");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".lesson-head");
+    assert.match(page.url(), /9\/lesson\/9\.1\/topic\/\d+$/);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "სამი მთავარი სიდიდე");
+    await page.locator(".instrument-plot").scrollIntoViewIfNeeded();
+    await verify("plot", true);
+    await page.locator('.widget input[type=range]').first().press("ArrowRight");
+    await page.keyboard.press("Control+k");
+    await page.fill(".palette input", "გაწყვეტილი წრედი");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement.textContent === "გაწყვეტილი წრედი");
+    assert.equal(await page.locator('.widget input[type=range]').first().inputValue(), "6.5");
+    await page.click(".theme-toggle");
     await goto("9/lesson/9.3");
     await page.waitForSelector(".lesson-content > article > .snippet");
     await verify("code", true);
@@ -135,6 +199,8 @@ async function check(browser, [width, height]) {
     await page.waitForSelector(".practice-root .opt");
     await page.locator(".practice-root .opt").first().click();
     assert.equal(await page.getAttribute(".progress-line .bar", "aria-valuenow"), "1");
+    assert.ok(Number(await page.getAttribute(".progress-line .progress-arc", "stroke-dashoffset")) < 100);
+    assert.ok(await page.isVisible(".feedback .reason .explain"));
     await verify("practice", true);
     await page.click(nav + ' [data-section="test"]');
     await page.waitForSelector(".start");
@@ -166,13 +232,26 @@ async function check(browser, [width, height]) {
     await page.waitForSelector(".score-ring");
     assert.equal(await page.textContent(".score-big"), "16/20");
     assert.equal(await page.textContent(".score-pct"), "80%");
+    assert.equal(await page.locator(".topic-result").count(), 8);
+    assert.equal(await page.locator(".result-item .explain").count(), 20);
+    assert.match(await page.textContent(".analysis-key"), /სწორი · 16.*მცდარი · 2.*უპასუხო · 2/);
     await verify("result", true);
+    await page.locator(".analysis").evaluate(el => el.scrollIntoView());
+    await verify("analysis", true);
     await page.click(nav + ' [data-section="mistakes"]');
     await page.waitForSelector(".mistake-item");
     await page.locator(".mistake-review summary").first().click();
     await verify("mistakes", true);
     await page.goto(new URL("lessons/esp-now/index.html", base).href);
     await verify("esp", true);
+    await page.click(".focus-toggle");
+    assert.equal(await page.isVisible(".topbar"), false);
+    await page.keyboard.press("Control+k");
+    await page.fill(".palette input", "ESP-NOW");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.getAttribute(".focus-toggle", "aria-pressed"), "true");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.isVisible(".topbar"), true);
     const btn = page.locator('[data-u="A"]');
     const state = await btn.getAttribute("aria-pressed");
     await btn.focus();
@@ -195,10 +274,65 @@ async function check(browser, [width, height]) {
   }
 }
 
+// Exercise the animated path separately from the reduced-motion screenshots.
+async function checkMotion(browser) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, colorScheme: "light", reducedMotion: "no-preference" });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await page.goto(base.href);
+    await page.mouse.move(1100, 360);
+    await page.waitForSelector(".artboard.lit");
+    await page.mouse.move(450, 680);
+    await page.waitForSelector(".grade-card.lit");
+    for (const theme of ["dark", "light"]) {
+      const result = await page.evaluate(async expected => {
+        // Each frame should use a complete palette. Mixed snapshots are avoided
+        // by the circular clip, not by fading the two themes through each other.
+        const frames = [];
+        const button = document.querySelector(".theme-toggle");
+        button.click();
+        for (let i = 0; i < 120; i++) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const name = document.documentElement.dataset.theme;
+          const css = getComputedStyle(document.body);
+          const ink = getComputedStyle(document.querySelector("h1")).color;
+          const panel = getComputedStyle(document.querySelector(".progress-toggle"));
+          const rgb = value => "rgb(" + value.match(/../g).map(x => parseInt(x, 16)).join(", ") + ")";
+          const text = rgb(css.getPropertyValue("--text").trim().slice(1));
+          const bg = rgb(css.getPropertyValue("--bg").trim().slice(1));
+          if (ink !== text || panel.color !== bg || panel.backgroundColor !== text) {
+            frames.push([name, ink, text, panel.backgroundColor, panel.color]);
+          }
+          if (name === expected && !document.documentElement.dataset.motion) break;
+        }
+        return { theme: document.documentElement.dataset.theme, frames };
+      }, theme);
+      assert.deepEqual(result, { theme, frames: [] });
+    }
+    await page.click('.grade-card[data-g="8"] .gc-go');
+    await page.waitForSelector(".grade-head");
+    await page.waitForFunction(() => !document.documentElement.dataset.motion);
+    await page.click('[data-lesson="8.2"] a');
+    await page.waitForSelector('[data-widget="circuitSim"]');
+    await page.evaluate(async () => {
+      for (const hash of ["#/8/theory", "#/9/theory", "#/lab", "#/10/lesson/10.4"]) {
+        location.hash = hash;
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+    });
+    await page.waitForSelector(".pushbtn");
+    await page.waitForFunction(() => !document.documentElement.dataset.motion);
+    assert.deepEqual(errors, []);
+    console.log("Animated navigation and theme frames OK");
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
   try {
     for (const viewport of sizes) await check(browser, viewport);
+    await checkMotion(browser);
   } finally {
     await browser.close();
   }

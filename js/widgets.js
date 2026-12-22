@@ -132,7 +132,7 @@
      8.1 ატომის მოდელი
      ===================================================== */
   W.atomModel = function () {
-    var sh = EE.widgetShell("ატომის მოდელი", "sparkle");
+    var sh = EE.widgetShell("atomModel");
     var info = {
       p: { name: "პროტონი", charge: "დადებითი (+)", where: "ატომის ბირთვში.", extra: "პროტონების რაოდენობა განსაზღვრავს, რომელი ელემენტია ატომი." },
       n: { name: "ნეიტრონი", charge: "არ აქვს — ნეიტრალურია", where: "ბირთვში, პროტონებთან ერთად.", extra: "ნეიტრონი ბირთვს „აწებებს“ და მას მყარს ხდის." },
@@ -198,7 +198,7 @@
      8.1 მუხტების თამაში
      ===================================================== */
   W.chargeGame = function () {
-    var sh = EE.widgetShell("მუხტების თამაში", "bolt");
+    var sh = EE.widgetShell("chargeGame");
     sh.body.innerHTML =
       '<p class="widget-hint">შეუცვალე ბურთულებს მუხტის ნიშანი და ნახე, მიიზიდება თუ განიზიდება ისინი.</p>' +
       '<div class="w-stage"><svg viewBox="0 0 360 150" role="img" aria-label="ორი დამუხტული ბურთულა">' +
@@ -247,7 +247,7 @@
      8.2 წრედის სიმულატორი
      ===================================================== */
   W.circuitSim = function () {
-    var sh = EE.widgetShell("წრედის სიმულატორი", "bolt");
+    var sh = EE.widgetShell("circuitSim");
     var gid = EE.uid("g");
     sh.body.innerHTML =
       '<p class="widget-hint">ჩართე ჩამრთველი. მერე სადენი „გაჭერი“ (დააჭირე ქვედა სადენს ან ღილაკს) და ნახე, რა მოხდება.</p>' +
@@ -291,6 +291,9 @@
     stage.querySelector(".cutzone").addEventListener("click", function () { state.cut = !state.cut; paint(); });
     sh.body.querySelector(".ctrls").appendChild(sw);
     sh.body.querySelector(".ctrls").appendChild(cutBtn);
+    var voltage = H.range({ label: "წყაროს ძაბვა", min: 1, max: 9, step: .5, value: 4.5,
+      fmt: function (v) { return v + " V"; }, onInput: paint });
+    sh.body.insertBefore(voltage.el, st.el);
 
     var L = path.getTotalLength ? path.getTotalLength() : 760;
     var N = 16, offset = 0;
@@ -316,7 +319,7 @@
       lever.style.transform = state.on ? "rotate(0deg)" : "rotate(-38deg)";
       stage.querySelector(".gap").setAttribute("opacity", state.cut ? "1" : "0");
       stage.querySelector(".scissors").setAttribute("opacity", state.cut ? "1" : "0");
-      stage.querySelector(".halo").setAttribute("opacity", on ? "1" : "0");
+      stage.querySelector(".halo").setAttribute("opacity", on ? voltage.value() / 9 : "0");
       stage.querySelector(".bulb").setAttribute("fill", on ? "#fde68a" : "var(--surface)");
       path.classList.toggle("live", on);
       cutBtn.setAttribute("aria-pressed", String(state.cut));
@@ -332,7 +335,9 @@
       EE.raf(function (t) {
         if (last === null) last = t;
         var dt = (t - last) / 1000; last = t;
-        if (closed() && sh.root.isConnected) { offset = (offset + dt * 55) % L; placeDots(); }
+        if (closed() && sh.root.isConnected && !EE.reducedMotion()) {
+          offset = (offset + dt * 12 * voltage.value()) % L; placeDots();
+        }
       });
     }
     paint();
@@ -343,7 +348,7 @@
      8.3 შეაერთე LED სწორად
      ===================================================== */
   W.ledPolarity = function () {
-    var sh = EE.widgetShell("შეაერთე LED სწორად", "bulb");
+    var sh = EE.widgetShell("ledPolarity");
     sh.body.innerHTML =
       '<p class="widget-hint">LED დენს მხოლოდ ერთი მიმართულებით ატარებს. შემოაბრუნე LED და იპოვე სწორი მდგომარეობა.</p>' +
       '<div class="w-stage"><svg viewBox="0 0 340 225" role="img" aria-label="ბატარეა, რეზისტორი და LED">' +
@@ -389,7 +394,7 @@
      8.3 ბრედბორდის რუკა
      ===================================================== */
   W.breadboardMap = function () {
-    var sh = EE.widgetShell("ბრედბორდის რუკა", "list");
+    var sh = EE.widgetShell("breadboardMap");
     var COLS = 15, CELL = 21, X0 = 38;
     // რიგები: r+ r- (ზედა ზოლები), a–e, f–j, b- b+ (ქვედა ზოლები)
     var rows = [
@@ -510,7 +515,7 @@
     };
   }
   W.signals = function () {
-    var sh = EE.widgetShell("ციფრული და ანალოგური სიგნალი", "bolt");
+    var sh = EE.widgetShell("signals");
     sh.body.innerHTML = '<p class="widget-hint">ღილაკი ციფრულ სიგნალს ქმნის (0 ან 1), სლაიდერი — ანალოგურს (ნებისმიერი მნიშვნელობა 0-დან 5 V-მდე). დააკვირდი გრაფიკებს.</p><div class="w-grid2"></div>';
     var grid = sh.body.querySelector(".w-grid2");
     // ციფრული
@@ -541,8 +546,16 @@
       dChart.push(dVal); dChart.draw(true);
       aChart.push(aRange.value() / 5); aChart.draw(false);
     }
+    var paused = false;
+    var pause = EE.el('<button type="button" class="btn btn-ghost pause-scope" aria-pressed="false">' + icon("pause", 16) + ' გრაფიკების შეჩერება</button>');
+    pause.addEventListener("click", function () {
+      paused = !paused;
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.innerHTML = paused ? icon("play", 16) + " გრაფიკების გაგრძელება" : icon("pause", 16) + " გრაფიკების შეჩერება";
+    });
+    sh.body.appendChild(pause);
     tick();
-    EE.interval(tick, EE.reducedMotion() ? 250 : 110);
+    EE.interval(function () { if (!paused && !document.hidden) tick(); }, EE.reducedMotion() ? 250 : 110);
     return sh.root;
   };
 
@@ -620,7 +633,7 @@
 
   W.boardMap = function (opts) {
     opts = opts || {};
-    var sh = EE.widgetShell("Arduino Uno — დაფის რუკა", "target");
+    var sh = EE.widgetShell("boardMap");
     var VB = "-7.2 -0.9 76.4 55.2";
     var labels =
       '<g class="lbls">' +
@@ -749,7 +762,7 @@
      8.6 რამდენჯერ სრულდება? (setup / loop მთვლელები)
      ===================================================== */
   W.setupLoopCounter = function () {
-    var sh = EE.widgetShell("რამდენჯერ სრულდება?", "refresh");
+    var sh = EE.widgetShell("setupLoopCounter");
     var lines = ["void setup() {", "  pinMode(13, OUTPUT);", "}", "", "void loop() {", "  digitalWrite(13, HIGH);", "  delay(1000);", "  digitalWrite(13, LOW);", "  delay(1000);", "}"];
     var expl = [
       "<code class=\"inline\">void setup()</code> — ფუნქციის დასაწყისი. setup() მხოლოდ <strong>ერთხელ</strong> სრულდება: დაფის ჩართვის ან RESET-ის შემდეგ.",
@@ -831,7 +844,7 @@
   H.SENSORS = SENSORS;
   W.sensorCards = function (opts) {
     var keys = (opts && opts.items) || ["ultrasonic", "pir", "water", "dht11", "ldr"];
-    var sh = EE.widgetShell("სენსორების ბარათები", "sparkle");
+    var sh = EE.widgetShell("sensorCards");
     sh.body.innerHTML = '<p class="widget-hint">დააჭირე ბარათს — ის შემობრუნდება და ნახავ, რა სენსორია, რას ზომავს და რა ჰქვია მოდელს.</p><div class="flip-grid"></div>';
     var grid = sh.body.querySelector(".flip-grid");
     keys.forEach(function (k, i) {
@@ -857,7 +870,7 @@
      8.7 სერვომოტორი
      ===================================================== */
   W.servo = function () {
-    var sh = EE.widgetShell("სერვომოტორის კუთხე", "refresh");
+    var sh = EE.widgetShell("servo");
     sh.body.innerHTML =
       '<p class="widget-hint">სლაიდერით მიუთითე კუთხე — სერვო ზუსტად ამ კუთხეზე მობრუნდება და იქ გაჩერდება.</p>' +
       '<div class="w-stage"><svg viewBox="0 0 320 190" role="img" aria-label="სერვომოტორი მბრუნავი ისრით">' +
@@ -890,7 +903,7 @@
      ფოტორეზისტორი: სინათლე ↔ წინაღობა (8.7, 10.9)
      ===================================================== */
   W.ldrSlider = function () {
-    var sh = EE.widgetShell("ფოტორეზისტორი: სინათლე ↔ წინაღობა", "bulb");
+    var sh = EE.widgetShell("ldrSlider");
     sh.body.innerHTML =
       '<p class="widget-hint">შეცვალე განათება და დააკვირდი წინაღობას.</p>' +
       '<div class="w-stage"><svg viewBox="0 0 320 150" role="img" aria-label="მზე და ფოტორეზისტორი">' +
@@ -906,9 +919,13 @@
     var r = H.range({ label: "განათება", min: 0, max: 100, step: 1, value: 50, fmt: function (v) { return v + "%"; }, onInput: function () { paint(); } });
     sh.body.appendChild(r.el); sh.body.appendChild(read); sh.body.appendChild(bar);
     var svg = sh.body.querySelector("svg");
+    function resistance(light) { return 200 * Math.pow(1 / 200, light / 100); }
+    var plot = H.plot(r, { title: "განათება და წინაღობა", xUnit: "%", yUnit: "kΩ", value: resistance });
+    sh.body.appendChild(plot.root);
     function paint() {
       var l = r.value() / 100;
-      var R = 200 * Math.pow(1 / 200, l); // kΩ: 200 (ბნელი) → 1 (კაშკაშა)
+      var R = resistance(r.value());
+      plot.draw();
       var txt = R >= 10 ? Math.round(R) + " kΩ" : R.toFixed(1) + " kΩ";
       svg.querySelector(".sun").setAttribute("opacity", String(0.15 + 0.85 * l));
       svg.querySelector(".rays").setAttribute("opacity", String(l));

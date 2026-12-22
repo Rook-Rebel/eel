@@ -6,11 +6,13 @@
 <title>ორი ESP32 ESP-NOW-ით</title>
 <meta name="theme-color" content="#f4f8ff">
 <link rel="icon" href="../../assets/mark.svg">
+<link rel="preload" href="../../assets/fonts/Klde-Regular.otf" as="font" type="font/otf" crossorigin>
 <script src="../../js/theme.js"></script>
 <link rel="stylesheet" href="../../css/system.css">
 <link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="../../css/explore.css">
 </head>
-<body data-grade="10">
+<body data-grade="10" data-standalone>
 <header class="topbar">
   <div class="topbar-inner glass">
     <a class="brand" href="../../index.html" aria-label="EEL.ge — მთავარი გვერდი">
@@ -19,6 +21,7 @@
     <nav class="main-nav" aria-label="პრაქტიკული გაკვეთილი"></nav>
     <div class="topbar-tools">
       <a href="../../index.html#/10/theory" class="lab-back">X კლასი</a>
+      <button class="search-open nav-tool" type="button" aria-haspopup="dialog" aria-label="ძიება" aria-keyshortcuts="Control+k Meta+k" title="ძიება (Ctrl+K)"></button>
       <button type="button" class="theme-toggle"></button>
     </div>
   </div>
@@ -245,7 +248,11 @@ void loop() {
 
 </main>
 <script src="../../js/icons.js"></script>
+<script src="../../data/questions.js"></script>
 <script src="../../js/core.js"></script>
+<script src="../../js/lessons.js"></script>
+<script src="../../js/catalog.js"></script>
+<script src="../../js/explore.js"></script>
 <script src="../../js/code.js"></script>
 <script src="lab.js"></script>
 <script>

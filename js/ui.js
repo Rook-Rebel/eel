@@ -7,11 +7,14 @@
     ["theory", "გაკვეთილები", "book"],
     ["practice", "ვარჯიში", "target"],
     ["test", "ტესტები", "clipboard"],
-    ["mistakes", "შეცდომები", "alert"]
+    ["mistakes", "შეცდომები", "alert"],
+    ["lab", "EEL Lab", "flask"]
   ];
   const navs = EE.$$(".main-nav, .mobile-nav");
   const panel = EE.el('<dialog id="panel" class="ee-dialog" aria-labelledby="panelTitle"></dialog>');
   const progress = EE.$(".progress-toggle");
+  const lab = EE.$(".lab-shortcut");
+  lab.innerHTML = icon("flask", 21);
   const grades = {
     "8": { art: "atom", topic: "ატომი, მუხტი და ელექტრული წრედები" },
     "9": { art: "chip", topic: "ელექტრონიკა და მიკროკონტროლერები" },
@@ -73,8 +76,9 @@
 
   function alignIndicator(nav) {
     const selected = nav.querySelector('[aria-current="page"]');
-    if (!selected || !nav.clientWidth) return;
     const marker = nav.querySelector(".nav-indicator");
+    marker.hidden = !selected;
+    if (!selected || !nav.clientWidth) return;
     marker.style.width = selected.offsetWidth + "px";
     marker.style.transform = "translateX(" + selected.offsetLeft + "px)";
   }
@@ -89,7 +93,7 @@
         chooseGrade(link.dataset.section);
       } else if (link.hash === location.hash || (currentPage === "home" && link.dataset.section === "home")) {
         e.preventDefault();
-        window.scrollTo({top: 0, behavior: EE.reducedMotion() ? "instant" : "smooth"});
+        EE.scrollPage(0, EE.reducedMotion() ? "instant" : "smooth");
       }
     });
   });
@@ -102,13 +106,15 @@
 
   function update(g, section) {
     if (panel.open) panel.close();
-    currentPage = g ? (section === "lesson" ? "theory" : section) : "home";
+    currentPage = section === "lesson" ? "theory" : section;
+    if (section === "lab") lab.setAttribute("aria-current", "page");
+    else lab.removeAttribute("aria-current");
     document.body.dataset.page = section;
     if (g) document.body.dataset.grade = g;
     else delete document.body.dataset.grade;
     navs.forEach(nav => {
-      const links = pages.map(([id, title, glyph]) => {
-        const href = id === "home" ? "#/" : g ? "#/" + g + "/" + id : null;
+      const links = pages.filter(([id]) => id !== "lab" || !nav.classList.contains("mobile-nav")).map(([id, title, glyph]) => {
+        const href = id === "home" ? "#/" : id === "lab" ? "#/lab" : g ? "#/" + g + "/" + id : null;
         const link = EE.navItem(nav, title, glyph, href);
         link.dataset.section = id;
         if (id === currentPage) link.setAttribute("aria-current", "page");

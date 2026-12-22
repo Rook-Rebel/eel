@@ -310,9 +310,10 @@
   };
 
   /* ---------- მცირე UI ნაწილები ---------- */
-  EE.widgetShell = function (title, iconName) {
+  EE.widgetShell = function (key) {
+    var title = EE.catalog.instruments[key][0], iconName = EE.catalog.instruments[key][1];
     var box = EE.el(
-      '<section class="widget">' +
+      '<section class="widget" data-widget="' + key + '">' +
         '<div class="widget-head"><span class="w-icon">' + EE.icon(iconName || "hand", 18) + "</span>" +
         "<h3>" + EE.headText(title) + "</h3></div>" +
         '<div class="widget-body"></div>' +

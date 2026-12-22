@@ -9,15 +9,7 @@
   var SITE = "ელექტრული ინჟინერია";
 
   // ცალკე პრაქტიკული გაკვეთილები — lessons/ საქაღალდეში
-  var EXTRA_LESSONS = [
-    {
-      grade: "10",
-      href: "lessons/esp-now/index.html",
-      illustration: "radio",
-      title: "ორი ESP32: ღილაკი ერთზე, LED მეორეზე",
-      sub: "ESP-NOW · პრაქტიკული სამუშაო: წრედი, კოდი, გაშვება"
-    }
-  ];
+  var EXTRA_LESSONS = [EE.catalog.practical];
   function extraList(items, withGrade) {
     return '<ul class="lesson-list">' + items.map(function (x) {
       return '<li><a class="lesson-link lab-link" href="' + esc(x.href) + '">' +
@@ -60,8 +52,8 @@
 
   function viewHome() {
     setTitle("");
-    var extra = EXTRA_LESSONS.length ? '<section class="extra-lessons" aria-labelledby="extraH"><h2 id="extraH">პრაქტიკული გაკვეთილები</h2>' +
-      extraList(EXTRA_LESSONS, true) + "</section>" : "";
+    var extra = '<section class="extra-lessons" aria-labelledby="extraH"><h2 id="extraH">პრაქტიკული გაკვეთილები</h2>' +
+      EE.lab.invitation() + extraList(EXTRA_LESSONS, true) + "</section>";
     EE.home(app, extra);
   }
 
@@ -94,18 +86,21 @@
   function lessonItem(g, l) {
     var n = D.lessonQuestions(l.id).length;
     var read = S.isRead(l.id);
-    return '<li><a class="lesson-link" href="#/' + g + "/lesson/" + l.id + '">' +
+    return '<li data-lesson="' + l.id + '" data-read="' + read + '"><a class="lesson-link" href="#/' + g + "/lesson/" + l.id + '">' +
       '<span class="lesson-num">' + esc(l.id) + "</span>" +
-      '<span class="lt">' + esc(l.title) + "<small>" + n + " კითხვა</small></span>" +
+      '<span class="lt"><span class="lesson-title">' + esc(l.title) + '</span><small><span class="next-label">შემდეგი · </span>' + n + " კითხვა</small></span>" +
       (read ? '<span class="read-mark">' + icon("check", 18) + " წაკითხულია</span>" : '<span class="read-mark no" aria-label="ჯერ არ არის წაკითხული">' + icon("forward", 20) + "</span>") +
       "</a></li>";
   }
 
   /* ---------- თეორია ---------- */
   function viewTheory(g) {
+    function lessons(grade) {
+      return '<div class="lesson-track"><svg class="track-lines" aria-hidden="true"></svg><ol class="lesson-list">' +
+        D.ownLessons(grade).map(function (l) { return lessonItem(g, l); }).join("") + "</ol></div>";
+    }
     var html = '<div class="container page">' + gradeHeader(g) +
-      '<div class="section-title"><h2>გაკვეთილები</h2><span class="muted">' + D.ownLessons(g).length + " გაკვეთილი</span></div>" +
-      '<ul class="lesson-list">' + D.ownLessons(g).map(function (l) { return lessonItem(g, l); }).join("") + "</ul>";
+      '<div class="section-title course-title"><h2>გაკვეთილები</h2>' + EE.roadmap.controls + '</div>' + lessons(g);
     var extras = EXTRA_LESSONS.filter(function (x) { return x.grade === g; });
     if (extras.length) {
       html += '<div class="section-title" style="margin-top:26px"><h2>პრაქტიკული გაკვეთილები</h2><span class="muted">' + extras.length + " გაკვეთილი</span></div>" + extraList(extras, false);
@@ -116,7 +111,7 @@
         '<h2 id="rev' + gg + '">გამეორება: ' + D.roman(gg) + " კლასის მასალა (ქვიზი 2)</h2>" +
         '<p class="prose">' + D.roman(g) + " კლასი ორ ქვიზს წერს. მეორე ქვიზი " + D.roman(gg) +
         " კლასის კითხვების იდენტურია, ამიტომ ეს გაკვეთილებიც გაიმეორე. წაკითხულია: " + S.readCount(ls) + "/" + ls.length + ".</p>" +
-        '<ul class="lesson-list" style="margin:0">' + ls.map(function (l) { return lessonItem(g, l); }).join("") + "</ul></section>";
+        lessons(gg) + "</section>";
     });
     html += "</div>";
     app.innerHTML = html;
@@ -280,7 +275,7 @@
       actions.push(EE.el('<a class="btn btn-amber" href="#/' + g + '/practice/mistakes">' + icon("target", 18) + " შეცდომების გამეორება</a>"));
     }
     actions.push(EE.el('<a class="btn btn-ghost" href="#/' + g + '/test">ტესტების გვერდი</a>'));
-    EE.quiz.renderResult(app.querySelector(".result-root"), res, { title: title, best: S.best(key), actions: actions });
+    EE.quiz.renderResult(app.querySelector(".result-root"), res, { grade: g, title: title, best: S.best(key), actions: actions });
   }
 
   /* ---------- ჩემი შეცდომები ---------- */
@@ -355,6 +350,8 @@
       '<article class="lesson-body"></article></div></div>';
     app.innerHTML = html;
     var body = app.querySelector(".lesson-body");
+    body.dataset.lessonPath = g + "/" + id;
+    EE.focusTools(app.querySelector(".lesson-page"), id + " · " + lesson.title);
     var sidebar = app.querySelector(".lesson-sidebar");
     var expand = sidebar.querySelector(".lesson-expand");
     expand.addEventListener("click", function () {
@@ -367,14 +364,14 @@
     });
     sidebar.querySelector('[aria-current="page"]').addEventListener("click", function () {
       if (sidebar.classList.contains("expanded")) expand.click();
-      window.scrollTo(0, 0);
+      EE.scrollPage(0);
     });
 
     if (content) {
       if (content.intro) body.appendChild(EE.el('<p class="lead">' + content.intro + "</p>"));
-      (content.blocks || []).forEach(function (b) {
+      (content.blocks || []).forEach(function (b, index) {
         var type = b[0];
-        if (type === "h") body.appendChild(EE.el("<h2>" + EE.headText(b[1]) + "</h2>"));
+        if (type === "h") body.appendChild(EE.el('<h2 tabindex="-1" data-topic="' + index + '">' + EE.headText(b[1]) + "</h2>"));
         else if (type === "p") body.appendChild(EE.el("<p>" + b[1] + "</p>"));
         else if (type === "ex") body.appendChild(EE.el('<div class="example"><span class="ex-label">' + (b[2] || "მაგალითი") + "</span>" + b[1] + "</div>"));
         else if (type === "f") body.appendChild(EE.el('<div><span class="formula">' + b[1] + "</span></div>"));
@@ -385,7 +382,12 @@
         else if (type === "w") {
           var fn = EE.widgets && EE.widgets[b[1]];
           if (fn) {
-            try { body.appendChild(fn(b[2] || {})); }
+            try {
+              var widget = fn(b[2] || {});
+              var url = EE.catalog.simulationHref(id, b[1]);
+              widget.querySelector(".widget-head").appendChild(EE.el('<a class="open-in-lab" href="' + url + '" title="გახსენი EEL Lab-ში" aria-label="გახსენი EEL Lab-ში">' + icon("flask", 18) + '<span>EEL Lab</span>' + icon("arrowUpRight", 16) + "</a>"));
+              body.appendChild(widget);
+            }
             catch (e) { if (window.console) console.warn("ვიჯეტის შეცდომა", b[1], e); }
           }
         }
@@ -440,13 +442,31 @@
   }
 
   /* ---------- როუტერი ---------- */
+  function jumpTarget(parts) {
+    if (parts[3] === "topic" && /^\d+$/.test(parts[4])) return app.querySelector('[data-topic="' + parts[4] + '"]');
+    if (parts[0] === "lab" && parts[1] === "library") return app.querySelector("#library");
+    return null;
+  }
   function route() {
-    EE.runCleanups();
     var hash = location.hash.replace(/^#\/?/, "");
     var parts = hash.split("/").filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var g = parts[0];
+    // Search and browser history can move inside a lesson. Keep the live
+    // controls, focus mode and answers to self-check questions intact.
+    var lessonBody = app.querySelector(".lesson-body");
+    if (lessonBody && parts[1] === "lesson" && lessonBody.dataset.lessonPath === g + "/" + parts[2]) {
+      var point = jumpTarget(parts) || app.querySelector(".lesson-head h1");
+      point.focus({ preventScroll: true });
+      point.scrollIntoView({ block: "start" });
+      return;
+    }
+    EE.runCleanups();
     try {
-      if (!g || !D.grade(g)) {
+      if (g === "lab") {
+        EE.ui.update(null, "lab");
+        setTitle("EEL Lab");
+        EE.lab.render(app, hash);
+      } else if (!g || !D.grade(g)) {
         if (g) { location.replace("#/"); return; }
         EE.ui.update(null, "home");
         viewHome();
@@ -455,7 +475,7 @@
         var sec = parts[1] || "theory";
         EE.ui.update(g, sec);
         setTitle(D.gradeTitle(g));
-        if (sec === "theory") viewTheory(g);
+        if (sec === "theory") { viewTheory(g); EE.roadmap.mount(app); }
         else if (sec === "practice" && parts[2]) viewPracticeRun(g, parts[2]);
         else if (sec === "practice") viewPracticeMenu(g);
         else if (sec === "test" && parts[2] && parts[3] === "result") viewTestResult(g, +parts[2]);
@@ -469,9 +489,15 @@
       if (window.console) console.error(err);
       app.innerHTML = '<div class="container page"><p class="notice">რაღაც შეცდომა მოხდა. <a href="#/">მთავარ გვერდზე დაბრუნება</a></p></div>';
     }
-    window.scrollTo(0, 0);
-    var h1 = app.querySelector("h1");
-    if (h1 && routedOnce) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+    EE.scrollPage(0);
+    var target = jumpTarget(parts);
+    if (target) target.scrollIntoView({ block: "start" });
+    var heading = target || app.querySelector("h1");
+    if (heading && routedOnce) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
+    if (routedOnce && !EE.reducedMotion() && !target && app.animate) {
+      app.animate([{ opacity: .78, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }],
+        { duration: 185, easing: "ease-out" });
+    }
     routedOnce = true;
   }
   var routedOnce = false;
@@ -484,8 +510,10 @@
   document.querySelector(".skip-link").addEventListener("click", function (event) {
     event.preventDefault();
     app.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    EE.scrollPage(0);
   });
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", function () {
+    EE.transition("page", route);
+  });
   route();
 })();

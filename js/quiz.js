@@ -53,6 +53,53 @@
       '<div class="score-big">' + score + "<small>/" + total + "</small></div>" +
       '<div class="score-pct">' + pct + "%</div></div>";
   }
+  // These small rings mirror the answered count, never the current question index.
+  function progressRing(pct) {
+    return '<svg class="progress-ring" aria-hidden="true" viewBox="0 0 36 36">' +
+      '<circle cx="18" cy="18" r="15"/><circle class="progress-arc" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' + (100 - pct) + '"/></svg>';
+  }
+  function updateProgress(root, count, total) {
+    var pct = count * 100 / total;
+    var bar = root.querySelector('[role="progressbar"]');
+    bar.setAttribute("aria-valuenow", count);
+    bar.firstElementChild.style.width = pct + "%";
+    root.querySelector(".progress-arc").setAttribute("stroke-dashoffset", 100 - pct);
+  }
+  function explanation(q) {
+    if (!q.explanation) return "";
+    return '<div class="reason"><div>' + icon("bulb", 18) + ' რატომ არის ეს პასუხი სწორი?</div>' +
+      '<p class="explain">' + rich(q.explanation) + '</p></div>';
+  }
+  // Derive the breakdown from the recorded verdicts. A skipped question still
+  // counts against the score, but is shown separately from a wrong choice.
+  function breakdown(items, grade) {
+    var topics = new Map();
+    var correct = 0, skipped = 0;
+    items.forEach(function (item) {
+      var question = EE.data.question(item.id);
+      if (!question) return;
+      if (!topics.has(question.lesson)) topics.set(question.lesson, { ok: 0, wrong: 0, skip: 0 });
+      var stats = topics.get(question.lesson);
+      if (item.correct) { stats.ok++; correct++; }
+      else if (item.chosen === null) { stats.skip++; skipped++; }
+      else stats.wrong++;
+    });
+    return '<section class="card analysis"><h2>შედეგები თემების მიხედვით</h2>' +
+      '<div class="analysis-key"><span class="ok">' + icon("check", 16) + ' სწორი · ' + correct + '</span>' +
+      '<span class="wrong">' + icon("x", 16) + ' მცდარი · ' + (items.length - correct - skipped) + '</span>' +
+      (skipped ? '<span>' + icon("alert", 16) + ' უპასუხო · ' + skipped + '</span>' : "") + "</div>" +
+      Array.from(topics.keys()).sort(function (a, b) {
+        return a.localeCompare(b, "en", { numeric: true });
+      }).map(function (id) {
+        var t = topics.get(id), n = t.ok + t.wrong + t.skip;
+        return '<a class="topic-result" href="#/' + (grade || EE.data.lessonGrade(id)) + '/lesson/' + id + '">' +
+          '<span>' + esc(id + " · " + EE.data.lesson(id).title) + '</span>' +
+          '<span class="topic-bars" aria-hidden="true">' + ["ok", "wrong", "skip"].map(function (key) {
+            return t[key] ? '<i class="' + key + '" style="flex:' + t[key] + '"></i>' : "";
+          }).join("") + '</span><span class="topic-count">' + t.ok + ' / ' + n +
+          '<span class="visually-hidden"> სწორი, ' + t.wrong + ' მცდარი, ' + t.skip + ' უპასუხო</span></span>' + icon("forward", 17) + '</a>';
+      }).join("") + "</section>";
+  }
   function answerText(q, value) {
     if (EE.data.isMC(q)) return rich(q.options[value]);
     return esc(fmtNumber(value)) + (q.unit ? " " + esc(q.unit) : "");
@@ -62,7 +109,7 @@
       '<div class="r-answers">' + (chosen === undefined ? "" :
         '<div class="ra bad"><span class="ra-label">შენი პასუხი</span>' + answerText(q, chosen) + '</div>') +
       '<div class="ra ok"><span class="ra-label">სწორი პასუხი</span>' + answerText(q, q.answer) + '</div></div>' +
-      (q.explanation ? '<p class="explain">' + rich(q.explanation) + '</p>' : "") + '</details>';
+      explanation(q) + '</details>';
   };
   Q.questionPreview = function (q) { return stemHTML(q, EE.uid("stem")); };
   function parseNum(s) {
@@ -118,7 +165,7 @@
       fb.innerHTML =
         '<div class="fb-title">' + icon(correct ? "check" : "x", 22) + (correct ? " სწორია!" : " არასწორია") + "</div>" +
         (correct ? "" : "<p>სწორი პასუხი: <strong>" + correctText + "</strong></p>") +
-        (q.explanation ? '<p class="explain">' + rich(q.explanation) + "</p>" : "");
+        explanation(q);
       EE.announce((correct ? "სწორია. " : "არასწორია. სწორი პასუხი: " + fb.querySelector("strong").textContent + ". ") + (q.explanation || "").replace(/`/g, ""));
     }
 
@@ -236,9 +283,9 @@
 
     function renderQuestion() {
       var q = list[idx];
-      var pct = Math.round((idx / list.length) * 100);
+      var pct = idx * 100 / list.length;
       root.innerHTML =
-        '<div class="progress-line"><span class="pl-text">' + (idx + 1) + " / " + list.length + "</span>" +
+        '<div class="progress-line">' + progressRing(pct) + '<span class="pl-text">' + (idx + 1) + " / " + list.length + "</span>" +
         '<div class="bar" role="progressbar" aria-label="სერიის პროგრესი" aria-valuemin="0" aria-valuemax="' + list.length +
         '" aria-valuenow="' + idx + '"><span style="width:' + pct + '%"></span></div></div>';
       current = Q.interactiveQuestion(q, {
@@ -246,11 +293,13 @@
         meta: { counter: "კითხვა " + (idx + 1) + " / " + list.length },
         onAnswered: function (correct, chosen) {
           results.push({ id: q.id, correct: correct, chosen: chosen });
-          var bar = root.querySelector(".progress-line .bar");
-          bar.setAttribute("aria-valuenow", idx + 1);
-          bar.firstElementChild.style.width = (idx + 1) * 100 / list.length + "%";
+          updateProgress(root, idx + 1, list.length);
           next.hidden = false;
-          next.focus();
+          next.focus({ preventScroll: true });
+          var feedback = current.querySelector(".feedback");
+          if (next.getBoundingClientRect().bottom > window.innerHeight - 95) {
+            feedback.scrollIntoView({ block: "center", behavior: EE.reducedMotion() ? "instant" : "smooth" });
+          }
         }
       });
       root.appendChild(current);
@@ -272,8 +321,8 @@
     function focusTop() {
       var p = root.querySelector(".q-stem");
       if (p) { p.focus({ preventScroll: true }); }
-      var top = root.getBoundingClientRect().top + window.pageYOffset - 96;
-      if (window.pageYOffset > top) window.scrollTo(0, Math.max(0, top));
+      var top = root.getBoundingClientRect().top + EE.scrollPosition() - 96;
+      if (EE.scrollPosition() > top) EE.scrollPage(Math.max(0, top));
     }
 
     function renderSummary() {
@@ -292,7 +341,7 @@
         scoreRing(correct, total, pct) +
         '<p class="muted" style="margin-top:10px">' + esc(msg) + "</p>" +
         '<div class="btn-row"></div></section>';
-      root.innerHTML = html;
+      root.innerHTML = html + breakdown(results, opts.grade);
       var row = root.querySelector(".btn-row");
       if (wrong.length) {
         var again = EE.el('<button type="button" class="btn btn-amber">' + icon("refresh", 18) + " შეცდომების გამეორება (" + wrong.length + ")</button>");
@@ -316,14 +365,14 @@
           var li = EE.el('<li class="card result-item' + (r.correct ? "" : " wrong") + '">' +
             '<div class="r-head"><span class="r-num">კითხვა ' + (i + 1) + "</span>" +
             '<span class="r-verdict ' + (r.correct ? "ok" : "bad") + '">' + icon(r.correct ? "check" : "x", 18) + (r.correct ? " სწორი" : " შეცდომა") + "</span></div>" +
-            Q.questionPreview(q) + (r.correct ? "" : Q.mistakeReview(q, r.chosen)) + "</li>");
+            Q.questionPreview(q) + Q.mistakeReview(q, r.correct ? undefined : r.chosen) + "</li>");
           listEl.appendChild(li);
         });
         root.appendChild(listEl);
       }
       var h = root.querySelector("#sumTitle");
       if (h) h.focus();
-      window.scrollTo(0, 0);
+      EE.scrollPage(0);
     }
 
     if (!list.length) {
@@ -365,7 +414,7 @@
 
     root.innerHTML =
       '<div class="testbar" role="region" aria-label="ტესტის მართვა">' +
-        '<div class="tb-left"><span class="tb-count"></span></div>' +
+        '<div class="tb-left">' + progressRing(Object.keys(st.answers).length * 100 / total) + '<span class="tb-count"></span></div>' +
         '<div class="tb-right">' +
           '<span class="timer" role="timer" aria-live="off"></span>' +
           '<button type="button" class="btn btn-small btn-ghost timer-toggle"></button>' +
@@ -405,9 +454,7 @@
       return b;
     });
     function refreshMap() {
-      var bar = root.querySelector(".testbar .bar");
-      bar.setAttribute("aria-valuenow", answeredCount());
-      bar.firstElementChild.style.width = answeredCount() * 100 / total + "%";
+      updateProgress(root, answeredCount(), total);
       mapBtns.forEach(function (b, i) {
         var a = st.answers[i] !== undefined;
         b.classList.toggle("answered", a);
@@ -460,8 +507,8 @@
         var stem = qBox.querySelector(".q-stem");
         stem.setAttribute("tabindex", "-1");
         stem.focus({ preventScroll: true });
-        var top = qBox.getBoundingClientRect().top + window.pageYOffset - root.querySelector(".testbar").offsetHeight - 110;
-        if (window.pageYOffset > top) window.scrollTo(0, Math.max(0, top));
+        var top = qBox.getBoundingClientRect().top + EE.scrollPosition() - root.querySelector(".testbar").offsetHeight - 110;
+        if (EE.scrollPosition() > top) EE.scrollPage(Math.max(0, top));
       }
     }
 
@@ -582,7 +629,7 @@
         '<p class="muted" style="margin-top:12px">' + (res.timerOn || res.timeUp ? "დახარჯული დრო: " + mins + " წთ." : "ტაიმერი გამორთული იყო.") +
         (opts.best ? " · საუკეთესო შედეგი: " + opts.best.score + "/" + opts.best.total : "") + "</p>" +
         '<div class="btn-row res-actions"></div>' +
-      "</section>" +
+      "</section>" + breakdown(res.items, opts.grade) +
       '<div class="section-title" style="margin-top:28px"><h2>კითხვების მიმოხილვა</h2>' +
         '<div class="seg" role="group" aria-label="ფილტრი"><button type="button" class="txt" data-f="all" aria-pressed="true">ყველა</button><button type="button" class="txt" data-f="wrong" aria-pressed="false">მხოლოდ შეცდომები</button></div>' +
       "</div>" +
@@ -610,7 +657,7 @@
             (it.chosen === null ? "— პასუხი არ გაგიცია" : letter(it.chosen) + ". " + rich(q.options[it.chosen]) + (status === "ok" ? " ✓" : " ✗")) + "</div>" +
           (status === "ok" ? "" : '<div class="ra ok"><span class="ra-label">სწორი პასუხი</span>' + letter(q.answer) + ". " + rich(q.options[q.answer]) + " ✓</div>") +
         "</div>" +
-        (q.explanation ? '<p class="explain" style="margin:0"><strong style="color:var(--amber-ink)">ახსნა:</strong> ' + rich(q.explanation) + "</p>" : "");
+        explanation(q);
       listEl.appendChild(li);
     });
 
